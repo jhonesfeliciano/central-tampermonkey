@@ -97,6 +97,28 @@
       "enabled": true
     },
     {
+      "id": "romance-acertos-pendentes-ferramentas-tabela",
+      "name": "Romance | Acertos Pendentes - Ferramentas da tabela",
+      "version": "6.0.1",
+      "file": "scripts/romance-acertos-pendentes-ferramentas-tabela.js",
+      "sha256": "1679d2df0bc430122f07297b823cefc155e764bf145085ef8fc4575d4b07aec1",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "romance-acompanhamento-notas",
+      "name": "Romance | Acompanhamento de Notas",
+      "version": "2.0.1",
+      "file": "scripts/romance-acompanhamento-notas.js",
+      "sha256": "3b70c12432b93de6cd2ef274910e1901eae4a53a216ac4b8745df8e34f91cb4e",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-aprovacao-cadastros",
       "name": "Romance | Aprovação de Cadastros em Lote",
       "version": "1.0.0",
