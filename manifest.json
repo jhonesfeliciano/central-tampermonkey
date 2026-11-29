@@ -201,6 +201,17 @@
       "enabled": true
     },
     {
+      "id": "romance-modo-escuro",
+      "name": "Romance | Modo escuro",
+      "version": "1.2.1",
+      "file": "scripts/romance-modo-escuro.js",
+      "sha256": "33a4702445a0d6ddaa0fb0b954a4428d6fa9882fd5f847a9b1dba3b51f0538c1",
+      "matches": [
+        "https://sistema.romancemoda.com.br/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-selecionar-checkbox-linha",
       "name": "Romance - Selecionar Checkbox clicando na linha",
       "version": "1.1.0",
