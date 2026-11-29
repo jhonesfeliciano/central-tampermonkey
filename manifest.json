@@ -130,6 +130,17 @@
       "enabled": true
     },
     {
+      "id": "romance-assinaturas-eletronicas",
+      "name": "Romance | Monitor de Assinaturas Eletrônicas",
+      "version": "3.6.3",
+      "file": "scripts/romance-assinaturas-eletronicas.js",
+      "sha256": "1a2abe97160919f7aeb67dd1589807d461f2dc48e6d5a216fdba9af3657e0363",
+      "matches": [
+        "https://sistema.romancemoda.com.br/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-atalhos-nota-de-venda",
       "name": "Romance | Atalhos da Nota de Venda",
       "version": "1.1.0",
