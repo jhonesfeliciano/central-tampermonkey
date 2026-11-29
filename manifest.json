@@ -168,6 +168,17 @@
       "enabled": true
     },
     {
+      "id": "romance-dashboard-acertos",
+      "name": "Romance | Dashboard de Acertos Pendentes",
+      "version": "1.1.1",
+      "file": "scripts/romance-dashboard-acertos.js",
+      "sha256": "108bae0890b7415b25f34691d3382614ec4a9b8356f30170a3c059b6b8410b6a",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-enviar-fechamento-crescimento-notas",
       "name": "Romance | Enviar para Fechamento - Crescimento de Notas",
       "version": "1.0.0",
