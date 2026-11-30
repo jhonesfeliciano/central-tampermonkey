@@ -60,9 +60,9 @@
     {
       "id": "nexus-loader-dinamico-matriz",
       "name": "NEXUS Loader Dinâmico - MATRIZ",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "file": "scripts/nexus-loader-dinamico-matriz.js",
-      "sha256": "f9bf93b42c465088b5f4677dd9cfa1987ba98a1f02381c1499afb0c41872c9c9",
+      "sha256": "be1d1b35a5c0d65407df03b84a058fde93f4c44a90c8b51b21a589a5e59a826c",
       "matches": [
         "https://sistema.romancemoda.com.br/*",
         "http://sistema.romancemoda.com.br/*"
