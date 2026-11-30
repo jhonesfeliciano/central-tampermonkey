@@ -249,9 +249,9 @@
     {
       "id": "sistema-romance-atalhos-rapidos",
       "name": "Sistema Romance - Atalhos Rápidos",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "file": "scripts/sistema-romance-atalhos-rapidos.js",
-      "sha256": "37b96dd4f20965ddb0d22245a235797106376a792498dc9b3ac7b2e8013c41e7",
+      "sha256": "89013d52ce9d84869f136cc8b9fc23a7f88f3bb881ab2f4946f79df22d9247b4",
       "matches": [
         "https://*/*",
         "http://*/*"
