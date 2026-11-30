@@ -1,6 +1,6 @@
 // @central-id nexus-loader-dinamico-matriz
 // @central-name NEXUS Loader Dinâmico - MATRIZ
-// @central-version 1.0.0
+// @central-version 1.1.0
 // @central-match https://sistema.romancemoda.com.br/*
 // @central-match http://sistema.romancemoda.com.br/*
 // @central-enabled true
@@ -191,31 +191,47 @@
         const last = normalizeChannel(GM_getValue(CONFIG.lastChannelKey, ''));
         const box = document.createElement('section');
         box.id = CONFIG.chooserId;
+        box.setAttribute('aria-labelledby', 'nml-title');
         box.innerHTML = `
             <div class="nml-head">
-                <div>
-                    <div class="nml-title">NEXUS MATRIZ</div>
-                    <div class="nml-sub">Loader universal • GitHub</div>
+                <div class="nml-brand">
+                    <div class="nml-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 24V8l18 16V8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8h5M20 24h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>
+                    <div class="nml-brand-copy">
+                        <div class="nml-eyebrow">CENTRAL DE OPERAÇÕES</div>
+                        <div class="nml-title" id="nml-title">NEXUS <span>MATRIZ</span></div>
+                    </div>
                 </div>
-                <button type="button" class="nml-min" title="Minimizar">−</button>
+                <button type="button" class="nml-min" title="Minimizar" aria-label="Minimizar" aria-expanded="true" aria-controls="nml-body">−</button>
             </div>
-            <div class="nml-body">
-                <div class="nml-status" data-kind="${escapeHtml(kind)}">${escapeHtml(message)}</div>
+            <div class="nml-body" id="nml-body">
+                <div class="nml-intro">Seleção de perfil</div>
+                <div class="nml-status" role="status" aria-live="polite" data-kind="${escapeHtml(kind)}">${escapeHtml(message)}</div>
                 <label for="nml-channel">Perfil que será operado</label>
-                <select id="nml-channel">
-                    <option value="">Selecione...</option>
-                    <option value="teresina" ${last === 'teresina' ? 'selected' : ''}>TERESINA</option>
-                    <option value="palmas" ${last === 'palmas' ? 'selected' : ''}>PALMAS</option>
-                </select>
+                <div class="nml-select-wrap">
+                    <svg class="nml-select-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5v17m7 0V13l-7-4M8 13h1m-1 4h1m6-2h1m-1 3h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <select id="nml-channel">
+                        <option value="">Selecione...</option>
+                        <option value="teresina" ${last === 'teresina' ? 'selected' : ''}>TERESINA</option>
+                        <option value="palmas" ${last === 'palmas' ? 'selected' : ''}>PALMAS</option>
+                    </select>
+                    <svg class="nml-select-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
                 <button type="button" id="nml-load">Abrir perfil selecionado</button>
                 <div class="nml-note">Apenas um canal é carregado por vez. Solicitações identificadas sem ambiguidade são abertas automaticamente.</div>
-            </div>`;
+            </div>
+            <div class="nml-footer"><span class="nml-footer-brand"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6m-2-15-4 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Loader universal · GitHub</span><span>V1.1.0</span></div>`;
         (document.body || document.documentElement).appendChild(box);
 
         box.querySelector('.nml-min')?.addEventListener('click', () => {
             box.classList.toggle('nml-collapsed');
             const button = box.querySelector('.nml-min');
-            if (button) button.textContent = box.classList.contains('nml-collapsed') ? '+' : '−';
+            if (button) {
+                const collapsed = box.classList.contains('nml-collapsed');
+                button.textContent = collapsed ? '+' : '−';
+                button.title = collapsed ? 'Expandir' : 'Minimizar';
+                button.setAttribute('aria-label', button.title);
+                button.setAttribute('aria-expanded', String(!collapsed));
+            }
         });
         box.querySelector('#nml-load')?.addEventListener('click', async () => {
             const channel = box.querySelector('#nml-channel')?.value || '';
@@ -252,23 +268,56 @@
         const style = document.createElement('style');
         style.id = CONFIG.chooserStyleId;
         style.textContent = `
-            #${CONFIG.chooserId}{position:fixed;right:18px;bottom:18px;z-index:2147483647;width:min(400px,calc(100vw - 28px));font-family:Arial,sans-serif;background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.28);overflow:hidden;color:#0f172a}
-            #${CONFIG.chooserId} *{box-sizing:border-box}
-            #${CONFIG.chooserId} .nml-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:linear-gradient(135deg,#334155,#0f172a);color:#fff}
-            #${CONFIG.chooserId} .nml-title{font-weight:900;font-size:14px;letter-spacing:.35px}
-            #${CONFIG.chooserId} .nml-sub{font-size:11px;opacity:.82;margin-top:2px}
-            #${CONFIG.chooserId} .nml-min{width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
-            #${CONFIG.chooserId} .nml-body{padding:14px}
-            #${CONFIG.chooserId}.nml-collapsed .nml-body{display:none}
-            #${CONFIG.chooserId} label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:#475569;margin:11px 0 5px}
-            #${CONFIG.chooserId} select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px;background:#fff;color:#0f172a;font-weight:800}
-            #${CONFIG.chooserId} #nml-load{width:100%;height:44px;border:0;border-radius:11px;margin-top:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(37,99,235,.22)}
-            #${CONFIG.chooserId} #nml-load:hover{background:#1d4ed8}
-            #${CONFIG.chooserId} #nml-load:disabled{opacity:.55;cursor:wait;box-shadow:none}
-            #${CONFIG.chooserId} .nml-status{padding:9px 10px;border-radius:9px;font-size:12px;line-height:1.45;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;white-space:pre-line}
-            #${CONFIG.chooserId} .nml-status[data-kind="warning"]{background:#fffbeb;border-color:#fde68a;color:#92400e}
-            #${CONFIG.chooserId} .nml-status[data-kind="error"]{background:#fff1f2;border-color:#fecdd3;color:#be123c}
-            #${CONFIG.chooserId} .nml-note{margin-top:9px;font-size:11px;line-height:1.45;color:#64748b}
+            #${CONFIG.chooserId}{
+                --nml-ink:#17263d;--nml-muted:#536780;--nml-blue:#245bd7;--nml-line:#dce5f0;
+                position:fixed;right:18px;bottom:18px;z-index:2147483647;
+                width:min(400px,calc(100vw - 28px));max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
+                font-family:"Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+                font-size:14px;font-weight:400;line-height:1.5;text-align:left;letter-spacing:normal;
+                color:var(--nml-ink);background:#fff;border:1px solid var(--nml-line);border-radius:18px;
+                box-shadow:0 2px 8px rgba(24,43,74,.07),0 18px 54px rgba(24,43,74,.19);
+                overflow:auto;isolation:isolate;color-scheme:light;
+            }
+            #${CONFIG.chooserId},#${CONFIG.chooserId} * ,#${CONFIG.chooserId} *::before,#${CONFIG.chooserId} *::after{box-sizing:border-box}
+            #${CONFIG.chooserId} button,#${CONFIG.chooserId} select{font-family:inherit;line-height:normal;letter-spacing:normal;text-transform:none;margin:0;box-shadow:none;min-width:0}
+            #${CONFIG.chooserId} .nml-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:linear-gradient(115deg,#f0f5ff,#fff 85%);border-bottom:1px solid #e1e9f5}
+            #${CONFIG.chooserId} .nml-brand{display:flex;align-items:center;gap:12px;min-width:0}
+            #${CONFIG.chooserId} .nml-mark{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:12px;color:#fff;background:linear-gradient(145deg,#3273ef,#2047a7);box-shadow:0 5px 12px rgba(36,91,215,.22)}
+            #${CONFIG.chooserId} .nml-mark svg{display:block;width:26px;height:26px}
+            #${CONFIG.chooserId} .nml-brand-copy{min-width:0}
+            #${CONFIG.chooserId} .nml-eyebrow{font-size:9px;font-weight:750;letter-spacing:1.2px;color:var(--nml-muted);line-height:1.3}
+            #${CONFIG.chooserId} .nml-title{font-family:"Rajdhani","Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:23px;font-weight:750;line-height:1.12;letter-spacing:.35px;margin-top:3px;color:var(--nml-ink)}
+            #${CONFIG.chooserId} .nml-title span{color:var(--nml-blue)}
+            #${CONFIG.chooserId} .nml-min{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid #dce5f1;border-radius:10px;color:#526783;background:#fff;font-size:22px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+            #${CONFIG.chooserId} .nml-min:hover{background:#eaf1ff;border-color:#b8cdf8;color:var(--nml-blue)}
+            #${CONFIG.chooserId} .nml-body{padding:17px 18px 16px}
+            #${CONFIG.chooserId}.nml-collapsed .nml-body,#${CONFIG.chooserId}.nml-collapsed .nml-footer{display:none}
+            #${CONFIG.chooserId}.nml-collapsed .nml-head{border-bottom:0}
+            #${CONFIG.chooserId} .nml-intro{font-size:16px;font-weight:750;line-height:1.35;margin-bottom:10px;color:var(--nml-ink)}
+            #${CONFIG.chooserId} .nml-status{--nml-status-bg:#eff5ff;--nml-status-line:#dbe7fc;--nml-status-ink:#294d87;--nml-status-icon:#3768c4;position:relative;padding:11px 12px 11px 37px;border:1px solid var(--nml-status-line);border-radius:10px;background:var(--nml-status-bg);color:var(--nml-status-ink);font-size:12px;font-weight:500;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+            #${CONFIG.chooserId} .nml-status::before{content:'i';position:absolute;left:12px;top:12px;display:grid;place-items:center;width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;font-family:inherit;font-weight:800;font-size:11px;line-height:1;color:var(--nml-status-icon)}
+            #${CONFIG.chooserId} .nml-status[data-kind="warning"]{--nml-status-bg:#fff8eb;--nml-status-line:#f2dfb4;--nml-status-ink:#86520b;--nml-status-icon:#a1660c}
+            #${CONFIG.chooserId} .nml-status[data-kind="error"]{--nml-status-bg:#fff1f3;--nml-status-line:#f3cbd2;--nml-status-ink:#a3213d;--nml-status-icon:#b62946}
+            #${CONFIG.chooserId} .nml-status[data-kind="warning"]::before,#${CONFIG.chooserId} .nml-status[data-kind="error"]::before{content:'!'}
+            #${CONFIG.chooserId} label{display:block;margin:16px 0 7px;color:var(--nml-muted);font-size:11px;font-weight:750;letter-spacing:.65px;text-transform:uppercase}
+            #${CONFIG.chooserId} .nml-select-wrap{position:relative}
+            #${CONFIG.chooserId} .nml-select-wrap svg{position:absolute;top:50%;transform:translateY(-50%);width:19px;height:19px;pointer-events:none;color:#607ba5;z-index:1}
+            #${CONFIG.chooserId} .nml-select-icon{left:13px}
+            #${CONFIG.chooserId} .nml-select-chevron{right:13px}
+            #${CONFIG.chooserId} #nml-channel{display:block;appearance:none;-webkit-appearance:none;width:100%;height:48px;padding:0 40px;border:1px solid #d4dfed;border-radius:10px;background:#fafcff;color:var(--nml-ink);font-size:13px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+            #${CONFIG.chooserId} #nml-channel:hover{border-color:#9db7e5;background:#fff}
+            #${CONFIG.chooserId} #nml-load{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:11px 12px;border:1px solid transparent;border-radius:10px;margin-top:12px;background:var(--nml-blue);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 5px 12px rgba(36,91,215,.19);transition:background .15s,box-shadow .15s}
+            #${CONFIG.chooserId} #nml-load::after{content:'→';font-size:19px;font-weight:500;line-height:1}
+            #${CONFIG.chooserId} #nml-load:hover:not(:disabled){background:#194bbd;box-shadow:0 7px 15px rgba(36,91,215,.25)}
+            #${CONFIG.chooserId} #nml-load:disabled{opacity:.65;cursor:wait;box-shadow:none}
+            #${CONFIG.chooserId} #nml-load:disabled::after{content:'';width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%}
+            #${CONFIG.chooserId} button:focus-visible,#${CONFIG.chooserId} select:focus-visible{outline:2px solid #3974e8;outline-offset:3px}
+            #${CONFIG.chooserId} .nml-note{margin-top:12px;color:var(--nml-muted);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+            #${CONFIG.chooserId} .nml-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;border-top:1px solid #e4ebf5;background:#f8faff;color:#5b6e89;font-size:10px;font-weight:650;letter-spacing:.15px}
+            #${CONFIG.chooserId} .nml-footer-brand{display:flex;align-items:center;gap:7px;min-width:0}
+            #${CONFIG.chooserId} .nml-footer svg{width:14px;height:14px;flex:0 0 14px;color:#5272a7}
+            @media(max-width:440px){#${CONFIG.chooserId}{right:14px;bottom:14px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}#${CONFIG.chooserId} .nml-head,#${CONFIG.chooserId} .nml-body{padding:14px}#${CONFIG.chooserId} .nml-footer{padding:10px 14px}}
+            @media(prefers-reduced-motion:reduce){#${CONFIG.chooserId} *{transition:none!important}}
         `;
         document.head.appendChild(style);
     }
