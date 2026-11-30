@@ -1,6 +1,6 @@
 // @central-id sistema-romance-atalhos-rapidos
 // @central-name Sistema Romance - Atalhos Rápidos
-// @central-version 2.1.0
+// @central-version 2.3.0
 // @central-match https://*/*
 // @central-match http://*/*
 // @central-enabled true
@@ -873,6 +873,8 @@
         return conjunto.paginas.reduce((total, item) => total + item.vezes, 0);
     }
 
+    function textoGuias(n) { return `${n} guia${n === 1 ? '' : 's'}`; }
+
     function registrarMenuAtual() {
         const nav = document.querySelector('#t_TreeNav');
         if (!nav) return [];
@@ -922,12 +924,40 @@
         } catch { return ''; }
     }
 
+    // Lê a fonte que o próprio Sistema Romance usa nos blocos da página inicial
+    // (ex.: "Estoque Romance"), para o painel usar a mesma letra e os mesmos números.
+    function detectarFonteRomance() {
+        const ler = elemento => {
+            try { return elemento ? String(getComputedStyle(elemento).fontFamily || '').trim() : ''; }
+            catch { return ''; }
+        };
+        const raiz = document.querySelector('.t-Body-content') || document.body;
+        if (raiz && document.createTreeWalker) {
+            const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+            let no;
+            while ((no = walker.nextNode())) {
+                if (/estoque\s+romance/i.test(no.nodeValue || '')) {
+                    const fonte = ler(no.parentElement);
+                    if (fonte) return fonte;
+                    break;
+                }
+            }
+        }
+        for (const seletor of ['.t-Card-title', '.t-Region-title', '.t-Body-content', '.t-Body', 'body']) {
+            const fonte = ler(document.querySelector(seletor));
+            if (fonte) return fonte;
+        }
+        return '';
+    }
+
     function criarPainel() {
         if (!estaNaPaginaInicial() || document.getElementById(CONFIG.hostId)) return;
 
         const host = document.createElement('div');
         host.id = CONFIG.hostId;
         host.dataset.lmAtalhos = 'true';
+        const fonteRomance = detectarFonteRomance();
+        if (fonteRomance) host.style.setProperty('--lm-fonte-romance', fonteRomance);
         document.body.appendChild(host);
         const shadow = host.attachShadow({mode: 'open'});
 
@@ -935,176 +965,308 @@
         style.textContent = `
             :host { all: initial; }
             *, *::before, *::after { box-sizing: border-box; }
-            button, input, select { font: inherit; }
+            button, input, select { font: inherit; color: inherit; }
             .camada {
+                --acento: #2f5bea; --acento-forte: #2148c9; --botao: #2f5bea; --botao-forte: #2148c9;
+                --acento-suave: rgba(47, 91, 234, .09); --acento-borda: rgba(47, 91, 234, .30);
+                --superficie: rgba(255, 255, 255, .90); --superficie-solida: #ffffff;
+                --superficie-2: rgba(15, 23, 41, .035); --superficie-3: rgba(15, 23, 41, .065);
+                --tinta: #111827; --tinta-2: #4b5567; --tinta-3: #8a93a5;
+                --linha: rgba(15, 23, 41, .08); --linha-forte: rgba(15, 23, 41, .15);
+                --perigo: #d42a48; --perigo-suave: rgba(212, 42, 72, .08);
+                --ouro: #a16207; --ouro-suave: rgba(234, 179, 8, .13);
+                --sucesso: #15803d;
+                --sombra: 0 1px 2px rgba(15, 23, 41, .06), 0 14px 34px -10px rgba(15, 23, 41, .24), 0 40px 70px -30px rgba(15, 23, 41, .30);
+                --anel: 0 0 0 3px rgba(47, 91, 234, .22);
                 position: fixed; inset: 0; z-index: 2147483647;
-                pointer-events: none; font-family: "Oracle Sans", "Segoe UI", Arial, sans-serif;
-                color: #1e293b; font-size: 13px;
+                pointer-events: none;
+                font-family: var(--lm-fonte-romance, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif);
+                color: var(--tinta); font-size: 13px; line-height: 1.4;
+                -webkit-font-smoothing: antialiased;
             }
+            .camada[data-tema="escuro"] {
+                --acento: #6f8dff; --acento-forte: #8ea5ff; --botao: #4364e8; --botao-forte: #3654d4;
+                --acento-suave: rgba(111, 141, 255, .13); --acento-borda: rgba(111, 141, 255, .38);
+                --superficie: rgba(20, 24, 33, .90); --superficie-solida: #1a1f2b;
+                --superficie-2: rgba(255, 255, 255, .04); --superficie-3: rgba(255, 255, 255, .08);
+                --tinta: #eef1f7; --tinta-2: #aab3c4; --tinta-3: #6f7a8f;
+                --linha: rgba(255, 255, 255, .08); --linha-forte: rgba(255, 255, 255, .16);
+                --perigo: #ff6f86; --perigo-suave: rgba(255, 111, 134, .12);
+                --ouro: #f3c552; --ouro-suave: rgba(243, 197, 82, .12);
+                --sucesso: #4ade80;
+                --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -10px rgba(0, 0, 0, .55), 0 40px 80px -30px rgba(0, 0, 0, .6);
+                --anel: 0 0 0 3px rgba(111, 141, 255, .3);
+            }
+            .ico { display: inline-flex; flex-shrink: 0; }
+            .ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor;
+                stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+            /* ---------- Estrutura flutuante ---------- */
             .dock {
-                position: fixed; right: 0; bottom: 72px;
-                display: flex; align-items: flex-end;
-                width: min(392px, 100vw);
-                max-height: calc(100vh - 85px);
+                position: fixed; right: 12px; bottom: 72px;
+                display: flex; align-items: flex-end; gap: 8px;
+                width: min(400px, calc(100vw - 12px));
+                max-height: calc(100vh - 88px);
                 pointer-events: none;
                 transform: translateX(calc(100% - 36px));
-                transition: transform 230ms cubic-bezier(.2,.8,.2,1);
+                transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
             }
             .dock.aberto { transform: translateX(0); }
+            /* Tela principal: a largura acompanha o maior nome de atalho, sem sobra. */
+            .dock.compacto { width: max-content; max-width: min(400px, calc(100vw - 12px)); }
+            .dock.compacto .subtitulo, .dock.compacto .config-menu,
+            .dock.compacto .vazio { contain: inline-size; }
+            /* Reserva o espaço da barra de rolagem: a largura não pula ao abrir a engrenagem. */
+            .dock.compacto .conteudo { scrollbar-gutter: stable; padding-right: 2px; }
+
             .guia {
-                display: flex; flex: 0 0 36px; justify-content: center; align-items: center;
-                width: 36px; height: 66px; margin-bottom: 12px; padding: 0;
-                border: 1px solid #c7d2fe; border-right: 0;
-                border-radius: 12px 0 0 12px;
-                background: linear-gradient(180deg, #2563eb, #1d4ed8);
-                box-shadow: -4px 6px 20px rgba(15, 23, 42, .22);
-                color: white; font-size: 23px; font-weight: 700;
-                cursor: pointer; pointer-events: auto;
+                display: grid; place-items: center; flex: 0 0 36px;
+                width: 36px; height: 52px; margin-bottom: 14px; padding: 0;
+                border: 0; border-radius: 14px;
+                background: linear-gradient(160deg, var(--botao), var(--botao-forte));
+                box-shadow: 0 10px 24px -8px rgba(47, 91, 234, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
+                color: #fff; cursor: pointer; pointer-events: auto;
+                transition: transform 160ms ease, box-shadow 160ms ease;
             }
-            .guia:hover { background: #1e40af; }
-            .guia:focus-visible, .btn:focus-visible, .atalho:focus-visible,
-            .opcao:focus-within, input:focus-visible, select:focus-visible {
-                outline: 3px solid rgba(14,165,233,.35); outline-offset: 2px;
-            }
-            .guia-icone { display: block; transition: transform 200ms ease; }
+            .guia:hover { transform: translateX(-2px); box-shadow: 0 14px 28px -8px rgba(47, 91, 234, .75), inset 0 1px 0 rgba(255, 255, 255, .25); }
+            .guia .ico svg { width: 18px; height: 18px; stroke-width: 2.4; }
+            .guia-icone { transition: transform 260ms cubic-bezier(.22, 1, .36, 1); }
             .dock.aberto .guia-icone { transform: rotate(180deg); }
+
             .painel {
                 display: flex; flex-direction: column; flex: 1 1 auto;
-                min-width: 0; max-height: calc(100vh - 92px);
-                border: 1px solid #dbe3ec; border-right: 0;
-                border-radius: 16px 0 0 16px;
-                background: rgba(255, 255, 255, .99);
-                box-shadow: 0 18px 45px rgba(15, 23, 42, .23);
+                min-width: 0; max-height: calc(100vh - 88px);
+                border: 1px solid var(--linha); border-radius: 20px;
+                background: var(--superficie);
+                -webkit-backdrop-filter: blur(20px) saturate(1.5);
+                backdrop-filter: blur(20px) saturate(1.5);
+                box-shadow: var(--sombra);
                 overflow: hidden; pointer-events: none;
+                opacity: 0; visibility: hidden; transform: scale(.97); transform-origin: right bottom;
+                transition: opacity 220ms ease, transform 320ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 320ms;
             }
-            .dock.aberto .painel { pointer-events: auto; }
-            .topo { padding: 15px 14px 12px; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
-            .cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-            .titulo { margin: 0; font-size: 16px; line-height: 1.25; color: #0f172a; font-weight: 800; }
-            .subtitulo { margin: 5px 0 0; color: #64748b; font-size: 11px; line-height: 1.3; }
-            .acoes { display: flex; gap: 6px; flex-shrink: 0; }
+            .dock.aberto .painel {
+                pointer-events: auto; opacity: 1; visibility: visible; transform: none;
+                transition: opacity 220ms ease, transform 320ms cubic-bezier(.22, 1, .36, 1), visibility 0s;
+            }
+
+            /* ---------- Cabeçalho ---------- */
+            .topo { padding: 14px 12px 10px 16px; flex-shrink: 0; }
+            .cabecalho { display: flex; align-items: center; gap: 8px; }
+            .titulo-area { flex: 1 1 auto; min-width: 0; }
+            .titulo { margin: 0; font-size: 15px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--tinta); }
+            .subtitulo { margin: 2px 0 0; color: var(--tinta-3); font-size: 11px; line-height: 1.3; }
+            .acoes { display: flex; gap: 2px; flex-shrink: 0; }
+
+            /* ---------- Botões ---------- */
             .btn {
-                display: inline-flex; justify-content: center; align-items: center; gap: 6px;
-                min-height: 32px; padding: 7px 10px; border: 1px solid #dce4ee;
-                border-radius: 9px; background: #f8fafc; color: #334155;
-                text-decoration: none; cursor: pointer; font-size: 12px; font-weight: 700;
+                display: inline-flex; justify-content: center; align-items: center; gap: 7px;
+                min-height: 34px; padding: 0 13px; border: 1px solid transparent;
+                border-radius: 10px; background: var(--superficie-3); color: var(--tinta);
+                text-decoration: none; cursor: pointer; font-size: 12.5px; font-weight: 600;
+                white-space: nowrap;
+                transition: background 140ms, color 140ms, border-color 140ms, box-shadow 140ms, transform 140ms;
             }
-            .btn:hover { background: #eff6ff; border-color: #93c5fd; }
-            .btn-icone { width: 32px; padding: 0; font-size: 17px; }
-            .btn-azul { background: #2563eb; border-color: #2563eb; color: #fff; }
-            .btn-azul:hover { background: #1d4ed8; border-color: #1d4ed8; }
-            .barra-acoes { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-top: 12px; }
-            .contagem { font-weight: 700; font-size: 11px; color: #64748b; }
-            .conteudo { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 12px; }
-            .lista { display: grid; gap: 7px; }
+            .btn:hover { background: var(--linha-forte); }
+            .btn:active { transform: translateY(1px); }
+            .btn:disabled { opacity: .55; cursor: default; transform: none; }
+            .btn-icone {
+                width: 30px; min-height: 30px; padding: 0; border-radius: 9px;
+                background: transparent; color: var(--tinta-2);
+            }
+            .btn-icone:hover { background: var(--superficie-3); color: var(--tinta); }
+            .btn-azul {
+                background: var(--botao); color: #fff;
+                box-shadow: 0 6px 16px -8px var(--botao), inset 0 1px 0 rgba(255, 255, 255, .18);
+            }
+            .btn-azul:hover { background: var(--botao-forte); }
+            .btn-vermelho { background: var(--perigo-suave); color: var(--perigo); }
+            .btn-vermelho:hover { background: var(--perigo); color: #fff; }
+            .btn-preferido { background: var(--ouro-suave); color: var(--ouro); }
+            .btn-preferido:hover { background: var(--ouro-suave); border-color: var(--ouro); }
+            .btn-config .icone-config { transition: transform 300ms cubic-bezier(.22, 1, .36, 1); }
+            .btn-config[aria-expanded="true"] { background: var(--acento-suave); color: var(--acento); }
+            .btn-config[aria-expanded="true"] .icone-config { transform: rotate(90deg); }
+            .guia:focus-visible, .btn:focus-visible, .atalho:focus-visible, .filtro:focus-visible,
+            .remover-custom:focus-visible, .tema-seg button:focus-visible {
+                outline: none; box-shadow: var(--anel);
+            }
+
+            /* ---------- Lista principal ---------- */
+            .conteudo {
+                overflow-y: auto; overscroll-behavior: contain; min-height: 0;
+                padding: 4px 8px 10px; scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent;
+            }
+            .lista { display: grid; gap: 2px; }
             .atalho {
-                display: grid; grid-template-columns: 31px minmax(0, 1fr) 14px;
-                gap: 9px; align-items: center; min-height: 45px;
-                padding: 6px 10px 6px 7px; width: 100%;
-                border: 1px solid #e2e8f0; border-radius: 11px;
-                background: #fff; color: #1e293b; text-decoration: none;
-                transition: border-color 140ms, box-shadow 140ms, transform 140ms;
+                display: grid; grid-template-columns: 26px minmax(0, 1fr) 14px;
+                gap: 12px; align-items: center; min-height: 40px;
+                padding: 7px 10px 7px 7px; width: 100%;
+                border-radius: 12px; color: var(--tinta); text-decoration: none;
+                transition: background 140ms;
             }
-            .atalho:hover { background: #eff6ff; border-color: #60a5fa; box-shadow: 0 5px 15px rgba(37,99,235,.11); transform: translateX(-2px); }
-            .numero { display: grid; place-items: center; width: 31px; height: 31px;
-                border-radius: 9px; background: linear-gradient(145deg,#1d4ed8,#2563eb);
-                color: #fff; font-size: 12px; font-weight: 800; }
+            .atalho:hover { background: var(--acento-suave); }
+            .numero {
+                display: grid; place-items: center; width: 26px; height: 26px;
+                border-radius: 8px; background: var(--acento-suave); color: var(--acento);
+                font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+                transition: background 140ms, color 140ms;
+            }
+            .atalho:hover .numero { background: var(--acento); color: #fff; }
             .info { display: block; min-width: 0; }
-            .nome { display: block; font-size: 12.5px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
-            .grupo-atalho { display: block; margin-top: 3px; color: #64748b; font-size: 10.5px; }
-            .seta-link { color: #94a3b8; font-size: 19px; font-weight: 700; }
-            .rodape { padding: 10px 12px; border-top: 1px solid #f1f5f9; text-align: center;
-                color: #94a3b8; font-size: 10px; flex-shrink: 0; }
+            .nome { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+            .grupo-atalho { display: block; margin-top: 2px; color: var(--tinta-3); font-size: 10.5px; }
+            .seta-link { color: var(--tinta-3); opacity: .45; transform: translateX(-3px);
+                transition: opacity 140ms, transform 140ms, color 140ms; }
+            .seta-link svg { width: 14px; height: 14px; }
+            .atalho:hover .seta-link { opacity: 1; transform: none; color: var(--acento); }
+
+            .rodape { padding: 9px 14px; border-top: 1px solid var(--linha); text-align: center;
+                color: var(--tinta-3); font-size: 10.5px; flex-shrink: 0; }
             .oculto { display: none !important; }
-            .filtros { display: grid; gap: 8px; margin-top: 11px; }
+            .vazio { padding: 22px 14px; text-align: center; border: 1.5px dashed var(--linha-forte);
+                border-radius: 14px; color: var(--tinta-2); font-size: 12px; line-height: 1.55; margin: 4px; }
+
+            /* ---------- Menu da engrenagem ---------- */
+            .config-menu {
+                display: grid; gap: 12px; margin-top: 12px; padding: 12px;
+                border: 1px solid var(--linha); border-radius: 16px; background: var(--superficie-2);
+                animation: surgir 220ms cubic-bezier(.22, 1, .36, 1);
+            }
+            @keyframes surgir { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+            .config-secao { display: grid; gap: 8px; min-width: 0; }
+            .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+            .config-rotulo { font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+                text-transform: uppercase; color: var(--tinta-3); }
+            .config-menu .btn-largo { width: 100%; }
+            .config-botoes { display: flex; gap: 6px; }
+            .config-botoes .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; }
+            .config-divisor { height: 1px; background: var(--linha); }
+            .config-nota { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--tinta-3); }
+            .config-menu .aviso-lote { margin: 0; }
+            .sub-lote { display: block; font-size: 11.5px; color: var(--tinta-2); overflow-wrap: anywhere; }
+            .tema-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px;
+                border-radius: 11px; background: var(--superficie-3); }
+            .tema-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+                min-height: 28px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent;
+                color: var(--tinta-2); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+            .tema-seg button .ico svg { width: 13px; height: 13px; }
+            .tema-seg button[aria-pressed="true"] { background: var(--superficie-solida); color: var(--tinta);
+                box-shadow: 0 1px 3px rgba(15, 23, 41, .14); }
+
+            /* ---------- Organizar atalhos ---------- */
+            .barra-acoes { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-top: 12px; }
+            .contagem { font-weight: 600; font-size: 11.5px; color: var(--tinta-3); }
+            .filtros { display: grid; gap: 8px; margin-top: 12px; }
+            .busca { position: relative; }
+            .busca .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--tinta-3); pointer-events: none; }
+            .busca .campo { padding-left: 34px; }
             .campo, .seletor {
-                width: 100%; min-height: 34px; padding: 8px 9px;
-                border: 1px solid #cbd5e1; border-radius: 9px;
-                background: #fff; color: #0f172a; font-size: 12px;
+                width: 100%; min-height: 36px; padding: 8px 11px;
+                border: 1px solid var(--linha-forte); border-radius: 10px;
+                background: var(--superficie-solida); color: var(--tinta); font-size: 12.5px;
+                transition: border-color 140ms, box-shadow 140ms;
             }
-            .campo::placeholder { color: #94a3b8; }
+            .campo:focus, .seletor:focus { outline: none; border-color: var(--acento); box-shadow: var(--anel); }
+            .campo::placeholder { color: var(--tinta-3); }
+            .seletor {
+                appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a93a5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat; background-position: right 11px center;
+            }
+            .seletor option { background: var(--superficie-solida); color: var(--tinta); }
             .filtro-linha { display: flex; gap: 7px; }
-            .abas-filtro { display: flex; gap: 5px; flex-wrap: wrap; }
+            .abas-filtro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px;
+                border-radius: 11px; background: var(--superficie-3); }
             .filtro {
-                background: #f1f5f9; border: 1px solid transparent;
-                border-radius: 7px; padding: 6px 9px; cursor: pointer;
-                color: #475569; font-size: 11px; font-weight: 700;
+                min-height: 28px; border: 0; border-radius: 8px; background: transparent;
+                color: var(--tinta-2); font-size: 12px; font-weight: 600; cursor: pointer;
             }
-            .filtro.ativo { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
-            .catalogo { display: grid; gap: 6px; }
+            .filtro.ativo { background: var(--superficie-solida); color: var(--tinta); box-shadow: 0 1px 3px rgba(15, 23, 41, .14); }
+            .aviso { margin: 10px 4px 6px; font-size: 11.5px; color: var(--tinta-3); }
+            .aviso.erro { color: var(--perigo); }
+            .catalogo { display: grid; gap: 2px; }
             .opcao {
-                display: flex; align-items: center; gap: 10px;
-                padding: 9px; border: 1px solid #e2e8f0;
-                border-radius: 10px; background: #fff; cursor: pointer;
+                display: flex; align-items: center; gap: 11px;
+                padding: 9px 10px; border-radius: 12px; cursor: pointer;
+                transition: background 140ms;
             }
-            .opcao:hover { background: #f8fafc; }
-            .opcao input[type="checkbox"] { appearance: auto; width: 17px; height: 17px;
-                margin: 0; flex-shrink: 0; accent-color: #2563eb; cursor: pointer; }
+            .opcao:hover { background: var(--superficie-2); }
+            .opcao:has(input:checked) { background: var(--acento-suave); }
+            .opcao input[type="checkbox"] {
+                appearance: none; -webkit-appearance: none; flex-shrink: 0;
+                width: 18px; height: 18px; margin: 0; border-radius: 6px;
+                border: 1.5px solid var(--linha-forte); background: var(--superficie-solida);
+                cursor: pointer; transition: background 140ms, border-color 140ms;
+                background-position: center; background-repeat: no-repeat;
+            }
+            .opcao input[type="checkbox"]:checked {
+                border-color: var(--acento); background-color: var(--acento);
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+            }
+            .opcao input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--anel); }
             .opcao-info { min-width: 0; flex: 1; }
-            .opcao-nome { display: block; color: #1e293b; font-weight: 750; font-size: 12px; overflow-wrap: anywhere; }
-            .opcao-grupo { display: block; color: #64748b; font-size: 10px; margin-top: 3px; overflow-wrap: anywhere; }
-            .pagina-chip { background: #f1f5f9; border-radius: 5px; padding: 4px 6px; font-size: 10px; color: #64748b; white-space: nowrap; }
+            .opcao-nome { display: block; color: var(--tinta); font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
+            .opcao-grupo { display: block; color: var(--tinta-3); font-size: 10.5px; margin-top: 2px; overflow-wrap: anywhere; }
+            .pagina-chip { background: var(--superficie-3); border-radius: 6px; padding: 3px 7px;
+                font-size: 10.5px; font-weight: 600; color: var(--tinta-2); white-space: nowrap;
+                font-variant-numeric: tabular-nums; }
             .remover-custom {
-                width: 24px; height: 24px; border: 1px solid #fecaca; border-radius: 6px;
-                background: #fff1f2; color: #be123c; font-size: 16px; cursor: pointer;
+                display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+                border: 0; border-radius: 8px; background: transparent; color: var(--tinta-3); cursor: pointer;
             }
-            .secao-custom { margin-top: 14px; padding: 12px 10px; border: 1px solid #dbeafe;
-                border-radius: 12px; background: #f8fbff; }
-            .secao-custom h3 { margin: 0 0 8px; font-size: 12px; color: #0f172a; }
-            .form-custom { display: grid; gap: 7px; }
+            .remover-custom .ico svg { width: 14px; height: 14px; }
+            .remover-custom:hover { background: var(--perigo-suave); color: var(--perigo); }
+            .secao-custom { margin-top: 14px; padding: 14px; border: 1px solid var(--linha);
+                border-radius: 16px; background: var(--superficie-2); }
+            .secao-custom h3 { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: var(--tinta); }
+            .secao-custom .aviso { margin: 9px 0 0; }
+            .form-custom { display: grid; gap: 8px; }
             .form-custom .btn { justify-self: start; }
-            .aviso { margin: 8px 0 0; font-size: 11px; color: #64748b; }
-            .aviso.erro { color: #be123c; }
-            .vazio { padding: 19px 11px; text-align: center; border: 1px dashed #cbd5e1;
-                border-radius: 11px; color: #64748b; font-size: 12px; line-height: 1.5; }
-            .gerenciar-rodape { margin-top: 13px; color: #64748b; font-size: 10px; line-height: 1.5; }
-            .barra-lote {
-                display: flex; align-items: center; justify-content: space-between; gap: 8px;
-                margin-top: 11px; padding: 9px; border-radius: 11px; border: 1px solid #bfdbfe;
-                background: linear-gradient(115deg,#eff6ff,#f8fbff);
-            }
-            .barra-lote .texto-lote { min-width: 0; flex: 1; }
-            .rotulo-lote { display: block; font-size: 11.5px; color: #1e3a8a; font-weight: 800; }
-            .sub-lote { display: block; font-size: 10px; color: #64748b; margin-top: 3px; overflow-wrap: anywhere; }
-            .lote-acoes { display: flex; gap: 5px; align-items: center; }
-            .lote-acoes .btn { min-height: 32px; }
-            .aviso-lote { margin: 7px 1px 0; font-size: 11px; line-height: 1.4; color: #166534; }
-            .aviso-lote.erro { color: #b91c1c; }
-            .grupo-lote { display: grid; gap: 9px; padding: 12px; border: 1px solid #dbe4f0;
-                background: #fff; border-radius: 12px; box-shadow: 0 2px 9px rgba(30,41,59,.035); }
-            .grupo-titulo { font-size: 13px; color: #0f172a; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
-            .grupo-sub { font-size: 11px; color: #64748b; line-height: 1.5; overflow-wrap: anywhere; }
-            .grupo-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+            .gerenciar-rodape { margin: 12px 4px 4px; color: var(--tinta-3); font-size: 10.5px; line-height: 1.5; }
+
+            /* ---------- Conjuntos ---------- */
+            .aviso-lote { margin: 8px 2px 0; font-size: 11.5px; line-height: 1.45; color: var(--sucesso); }
+            .aviso-lote.erro { color: var(--perigo); }
+            .grupo-lote { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha);
+                background: var(--superficie-2); border-radius: 16px; }
+            .grupo-titulo { font-size: 13.5px; color: var(--tinta); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+            .grupo-sub { font-size: 11.5px; color: var(--tinta-2); line-height: 1.55; overflow-wrap: anywhere; }
+            .grupo-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
             .grupo-botoes { display: flex; gap: 6px; flex-wrap: wrap; }
-            .btn-vermelho { color: #be123c; border-color: #fecdd3; background: #fff7f8; }
-            .btn-vermelho:hover { background: #ffe4e6; border-color: #fda4af; }
-            .btn-preferido { color: #854d0e; border-color: #fde68a; background: #fffbeb; }
-            .btn-preferido:hover { background: #fef3c7; }
+            .grupo-botoes .btn:not(.botao-grande) { min-height: 30px; padding: 0 10px; font-size: 12px; }
             .botao-grande { flex: 1 1 100%; }
-            .form-lote { display: grid; gap: 10px; }
-            .campo-label { display: grid; gap: 5px; font-size: 11px; font-weight: 750; color: #475569; min-width: 0; }
-            .secao-lote { display: grid; gap: 8px; padding: 11px; border: 1px solid #e0e7ff; border-radius: 11px; background: #f8faff; }
-            .secao-titulo { margin: 0; font-size: 12px; font-weight: 800; color: #0f172a; }
-            .editor-linha { display: grid; gap: 8px; }
-            .editor-duas { display: grid; grid-template-columns: 1fr 100px; gap: 8px; }
-            .editor-tres { display: grid; grid-template-columns: 1fr 68px; gap: 8px; }
-            .item-lote { display: grid; gap: 8px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; }
+            .grupo-botoes .btn.btn-excluir { width: 30px; padding: 0; margin-left: auto; }
+            .chip-principal { background: var(--ouro-suave); color: var(--ouro); }
+            .conteudo > .lista + .vazio, .conteudo > .vazio + .lista { margin-top: 8px; }
+            .conteudo .lista:has(.grupo-lote) { gap: 10px; padding: 4px; }
+
+            /* ---------- Editor de conjunto ---------- */
+            .form-lote { display: grid; gap: 12px; padding: 4px; }
+            .campo-label { display: grid; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--tinta-2); min-width: 0; }
+            .secao-lote { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha);
+                border-radius: 16px; background: var(--superficie-2); }
+            .secao-titulo { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--tinta); }
+            .editor-duas { display: grid; grid-template-columns: 1fr 104px; gap: 8px; }
+            .item-lote { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--linha);
+                border-radius: 14px; background: var(--superficie-solida); }
             .item-lote-topo { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-            .numero-lote { font-size: 10px; color: #64748b; font-weight: 800; }
-            .item-lote .campo { min-height: 31px; padding: 6px 8px; }
-            .legenda-lote { font-size: 10px; color: #64748b; line-height: 1.4; }
-            .lote-rodape { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 5px; }
+            .item-lote-topo .btn { min-height: 28px; padding: 0 9px; font-size: 11.5px; }
+            .numero-lote { font-size: 10.5px; color: var(--tinta-3); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+            .item-lote .campo, .item-lote .seletor { min-height: 32px; padding-top: 6px; padding-bottom: 6px; }
+            .lote-rodape { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
             .lote-rodape .btn-azul { flex: 1; }
             .selecionar-lote { width: 100%; }
+
             @media (max-width: 520px) {
-                .dock { width: min(390px, 100vw); bottom: 62px; max-height: calc(100vh - 72px); }
-                .painel { max-height: calc(100vh - 78px); }
-                .guia { height: 60px; }
-                .topo { padding: 12px 10px; }
-                .conteudo { padding: 10px; }
+                .dock { right: 6px; bottom: 62px; max-height: calc(100vh - 72px); }
+                .painel { max-height: calc(100vh - 72px); }
+                .guia { height: 48px; }
             }
             @media (prefers-reduced-motion: reduce) {
-                .dock, .guia-icone, .atalho { transition: none !important; }
+                .dock, .painel, .guia, .guia-icone, .atalho, .seta-link, .config-menu, .icone-config {
+                    transition: none !important; animation: none !important;
+                }
             }
         `;
 
@@ -1114,19 +1276,45 @@
             if (texto !== undefined) elemento.textContent = texto;
             return elemento;
         }
-        function botao(texto, classe, titulo) {
-            const b = el('button', classe, texto);
+        // Ícones de traço (desenhos fixos, sem dados externos).
+        const ICONES = {
+            'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+            'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+            'seta-voltar': '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+            'externo': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+            'fechar': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            'engrenagem': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+            'mais': '<path d="M12 5v14"/><path d="M5 12h14"/>',
+            'abrir': '<path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/>',
+            'camadas': '<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+            'busca': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+            'lixeira': '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+            'editar': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+            'estrela': '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/>',
+            'confirmar': '<path d="M20 6 9 17l-5-5"/>',
+            'sol': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+            'lua': '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+            'monitor': '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'
+        };
+        function icone(nome, classe = '') {
+            const span = el('span', `ico${classe ? ` ${classe}` : ''}`);
+            span.setAttribute('aria-hidden', 'true');
+            span.innerHTML = `<svg viewBox="0 0 24 24">${ICONES[nome] || ''}</svg>`;
+            return span;
+        }
+        function botao(texto, classe, titulo, nomeIcone) {
+            const b = el('button', classe);
             b.type = 'button';
+            if (nomeIcone) b.appendChild(icone(nomeIcone));
+            if (texto) b.appendChild(el('span', '', texto));
             if (titulo) { b.title = titulo; b.setAttribute('aria-label', titulo); }
             return b;
         }
 
         const camada = el('div', 'camada');
         const dock = el('div', 'dock');
-        const guia = botao('❯', 'guia', 'Mostrar atalhos rápidos');
-        guia.textContent = '';
-        const guiaIcone = el('span', 'guia-icone', '❮');
-        guia.appendChild(guiaIcone);
+        const guia = botao('', 'guia', 'Mostrar atalhos rápidos');
+        guia.appendChild(icone('chevron-left', 'guia-icone'));
         guia.setAttribute('aria-expanded', 'false');
 
         const painel = el('aside', 'painel');
@@ -1150,6 +1338,27 @@
         let catalogo = montarCatalogo(personalizados, descobertos);
         let aberto = lerEstadoSalvo();
         let tela = 'ativos';
+        let menuConfigAberto = false;
+        // Tema visual do painel: claro (padrão), escuro ou automático (segue o Windows).
+        const CHAVE_TEMA = 'lm-apex-atalhos-tema-v1';
+        let tema = (() => {
+            try {
+                const salvo = window.localStorage.getItem(CHAVE_TEMA);
+                return ['claro', 'escuro', 'sistema'].includes(salvo) ? salvo : 'claro';
+            } catch { return 'claro'; }
+        })();
+        const consultaEscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function aplicarTema() {
+            const escuro = tema === 'escuro' || (tema === 'sistema' && Boolean(consultaEscuro?.matches));
+            camada.dataset.tema = escuro ? 'escuro' : 'claro';
+        }
+        function mudarTema(novo) {
+            tema = novo;
+            try { window.localStorage.setItem(CHAVE_TEMA, novo); } catch { /* segue sem salvar */ }
+            aplicarTema();
+        }
+        consultaEscuro?.addEventListener?.('change', aplicarTema);
+        aplicarTema();
         let busca = '';
         let filtro = 'todos';
         let area = 'todas';
@@ -1263,6 +1472,7 @@
         }
 
         function mudarTela(proxima) {
+            if (proxima !== tela) menuConfigAberto = false;
             tela = proxima;
             renderizar();
             conteudo.scrollTop = 0;
@@ -1279,57 +1489,101 @@
             if (repetidos.get(normalizarTexto(item.nome)) > 1) {
                 info.appendChild(el('span', 'grupo-atalho', `${item.grupo} • Página ${item.pagina}`));
             }
-            link.append(numero, info, el('span', 'seta-link', '›'));
+            link.append(numero, info, icone('chevron-right', 'seta-link'));
             return link;
         }
 
         function renderAtivos() {
             topo.replaceChildren(); conteudo.replaceChildren();
             const cabecalho = el('div', 'cabecalho');
-            const tituloArea = el('div');
+            const tituloArea = el('div', 'titulo-area');
             tituloArea.append(el('h2', 'titulo', 'Atalhos rápidos'),
-                el('p', 'subtitulo', 'Acesso direto • Ordem alfabética (A–Z)'));
+                el('p', 'subtitulo', 'Ordem alfabética'));
             const acoes = el('div', 'acoes');
-            const inicio = el('a', 'btn btn-icone', '↗');
+            const inicio = el('a', 'btn btn-icone');
+            inicio.appendChild(icone('externo'));
             inicio.href = hrefSeguro(CONFIG.homePageId);
             inicio.target = '_blank';
             inicio.rel = 'noopener noreferrer';
             inicio.title = 'Abrir Início em nova aba';
             inicio.setAttribute('aria-label', inicio.title);
-            const fechar = botao('×', 'btn btn-icone', 'Ocultar painel');
+            const fechar = botao('', 'btn btn-icone', 'Ocultar painel', 'fechar');
             fechar.addEventListener('click', () => atualizarPainel(false));
-            acoes.append(inicio, fechar); cabecalho.append(tituloArea, acoes);
-            const barra = el('div', 'barra-acoes');
-            const selecionados = catalogo.filter(x => ativos.has(x.pagina)).sort(compararNomes);
-            barra.appendChild(el('span', 'contagem', `${selecionados.length} atalho${selecionados.length === 1 ? '' : 's'} ativo${selecionados.length === 1 ? '' : 's'}`));
-            const configurar = botao('＋ Adicionar / organizar', 'btn btn-azul', 'Escolher atalhos visíveis');
-            configurar.addEventListener('click', () => mudarTela('gerenciar'));
-            barra.appendChild(configurar);
-            topo.append(cabecalho, barra);
 
+            // Engrenagem: reúne contagem, "Adicionar / organizar", abertura em lote e tema.
+            const engrenagem = botao('', 'btn btn-icone btn-config', 'Configurações dos atalhos');
+            engrenagem.appendChild(icone('engrenagem', 'icone-config'));
+            engrenagem.setAttribute('aria-expanded', String(menuConfigAberto));
+            engrenagem.setAttribute('aria-controls', 'lm-atalhos-config');
+            acoes.append(inicio, engrenagem, fechar); cabecalho.append(tituloArea, acoes);
+            topo.append(cabecalho);
+
+            const selecionados = catalogo.filter(x => ativos.has(x.pagina)).sort(compararNomes);
             const principal = conjuntos.find(g => g.id === conjuntoPrincipal) || null;
-            const barraLote = el('div', 'barra-lote');
-            const blocoInfoLote = el('div', 'texto-lote');
-            blocoInfoLote.append(el('span', 'rotulo-lote', 'Abertura em lote'),
-                el('span', 'sub-lote', principal
-                    ? `${principal.nome} • ${totalGuiasConjunto(principal)} guias configuradas`
-                    : 'Configure páginas para abrir com um clique'));
-            const acoesLote = el('div', 'lote-acoes');
-            const abrirLote = botao(principal ? '▶ Abrir' : '＋ Criar', 'btn btn-azul',
-                principal ? `Abrir todas as páginas de ${principal.nome}` : 'Criar primeiro conjunto');
-            const gerenciarLotes = botao('⚙', 'btn btn-icone', 'Criar, editar e organizar conjuntos');
+
+            const menu = el('div', `config-menu${menuConfigAberto ? '' : ' oculto'}`);
+            menu.id = 'lm-atalhos-config';
+
+            const secaoAtalhos = el('div', 'config-secao');
+            const linhaAtalhos = el('div', 'config-linha');
+            linhaAtalhos.append(el('span', 'config-rotulo', 'Atalhos'),
+                el('span', 'pagina-chip', `${selecionados.length} ativo${selecionados.length === 1 ? '' : 's'}`));
+            const configurar = botao('Adicionar / organizar', 'btn btn-azul btn-largo', 'Escolher atalhos visíveis', 'mais');
+            configurar.addEventListener('click', () => mudarTela('gerenciar'));
+            secaoAtalhos.append(linhaAtalhos, configurar);
+
+            const secaoLote = el('div', 'config-secao');
+            const linhaLote = el('div', 'config-linha');
+            linhaLote.append(el('span', 'config-rotulo', 'Abertura em lote'));
+            if (principal) linhaLote.append(el('span', 'pagina-chip', textoGuias(totalGuiasConjunto(principal))));
+            const subLote = el('span', 'sub-lote', principal
+                ? `Principal: ${principal.nome}`
+                : 'Configure páginas para abrir com um clique');
+            const botoesLote = el('div', 'config-botoes');
+            const abrirLote = botao(principal ? 'Abrir' : 'Criar', 'btn btn-azul',
+                principal ? `Abrir todas as páginas de ${principal.nome}` : 'Criar primeiro conjunto',
+                principal ? 'abrir' : 'mais');
+            const gerenciarLotes = botao('Conjuntos', 'btn', 'Criar, editar e organizar conjuntos', 'camadas');
             const avisoLote = criarAvisoLote();
             abrirLote.addEventListener('click', () => {
                 if (principal) abrirConjunto(principal, avisoLote.mostrar);
                 else mudarTela('conjuntos');
             });
             gerenciarLotes.addEventListener('click', () => mudarTela('conjuntos'));
-            acoesLote.append(abrirLote, gerenciarLotes);
-            barraLote.append(blocoInfoLote, acoesLote);
-            topo.append(barraLote, avisoLote.elemento);
+            botoesLote.append(abrirLote, gerenciarLotes);
+            secaoLote.append(linhaLote, subLote, botoesLote, avisoLote.elemento);
+
+            const secaoTema = el('div', 'config-secao');
+            const seletorTema = el('div', 'tema-seg');
+            seletorTema.setAttribute('role', 'group');
+            seletorTema.setAttribute('aria-label', 'Tema do painel');
+            [['claro', 'Claro', 'sol'], ['escuro', 'Escuro', 'lua'], ['sistema', 'Auto', 'monitor']].forEach(([valor, nome, ic]) => {
+                const b = botao(nome, '', valor === 'sistema' ? 'Seguir o tema do Windows' : `Tema ${nome.toLowerCase()}`, ic);
+                b.dataset.tema = valor;
+                b.setAttribute('aria-pressed', String(tema === valor));
+                b.addEventListener('click', () => {
+                    mudarTema(valor);
+                    seletorTema.querySelectorAll('button').forEach(x =>
+                        x.setAttribute('aria-pressed', String(x.dataset.tema === tema)));
+                });
+                seletorTema.appendChild(b);
+            });
+            secaoTema.append(el('span', 'config-rotulo', 'Tema'), seletorTema);
+
+            menu.append(secaoAtalhos, el('div', 'config-divisor'), secaoLote,
+                el('div', 'config-divisor'), secaoTema,
+                el('div', 'config-divisor'),
+                el('p', 'config-nota', 'As páginas usam automaticamente a sessão atual do Oracle APEX.'));
+            topo.append(menu);
+
+            engrenagem.addEventListener('click', () => {
+                menuConfigAberto = !menuConfigAberto;
+                menu.classList.toggle('oculto', !menuConfigAberto);
+                engrenagem.setAttribute('aria-expanded', String(menuConfigAberto));
+            });
 
             if (!selecionados.length) {
-                conteudo.appendChild(el('div', 'vazio', 'Nenhum atalho ativo. Clique em “Adicionar / organizar” para escolher suas páginas.'));
+                conteudo.appendChild(el('div', 'vazio', 'Nenhum atalho ativo. Abra a engrenagem e clique em “Adicionar / organizar”.'));
             } else {
                 const nomes = new Map();
                 selecionados.forEach(item => {
@@ -1341,7 +1595,8 @@
                 selecionados.forEach((item, i) => lista.appendChild(criarLink(item, i, nomes)));
                 conteudo.appendChild(lista);
             }
-            rodape.textContent = 'As páginas usam automaticamente a sessão atual do Oracle APEX.';
+            // O aviso da sessão agora fica dentro da engrenagem.
+            rodape.textContent = '';
         }
 
         function gerarAreas() {
@@ -1353,17 +1608,17 @@
             const posicaoScroll = conteudo.scrollTop;
             topo.replaceChildren(); conteudo.replaceChildren();
             const cabecalho = el('div', 'cabecalho');
-            const tituloArea = el('div');
+            const tituloArea = el('div', 'titulo-area');
             tituloArea.append(el('h2', 'titulo', 'Escolher atalhos'),
                 el('p', 'subtitulo', 'Marque para exibir • Desmarque para ocultar'));
-            const acoes = el('div', 'acoes');
-            const voltar = botao('←', 'btn btn-icone', 'Voltar aos atalhos ativos');
+            const voltar = botao('', 'btn btn-icone', 'Voltar aos atalhos ativos', 'seta-voltar');
             voltar.addEventListener('click', () => mudarTela('ativos'));
-            const fechar = botao('×', 'btn btn-icone', 'Ocultar painel');
+            const fechar = botao('', 'btn btn-icone', 'Ocultar painel', 'fechar');
             fechar.addEventListener('click', () => atualizarPainel(false));
-            acoes.append(voltar, fechar); cabecalho.append(tituloArea, acoes);
+            cabecalho.append(voltar, tituloArea, fechar);
 
             const filtros = el('div', 'filtros');
+            const caixaBusca = el('div', 'busca');
             const pesquisa = el('input', 'campo');
             pesquisa.type = 'search'; pesquisa.placeholder = 'Buscar página, nome ou setor...';
             pesquisa.value = busca;
@@ -1398,7 +1653,8 @@
                 });
                 abas.appendChild(b);
             });
-            filtros.append(pesquisa, linha, abas);
+            caixaBusca.append(icone('busca'), pesquisa);
+            filtros.append(caixaBusca, linha, abas);
             topo.append(cabecalho, filtros);
 
             const quantidade = el('p', 'aviso');
@@ -1413,7 +1669,7 @@
             const pagina = el('input', 'campo');
             pagina.type = 'text'; pagina.placeholder = 'Nº da página ou link f?p=2001:...'; pagina.required = true;
             pagina.setAttribute('aria-label', 'Número ou link da página');
-            const adicionar = el('button', 'btn btn-azul', '＋ Salvar e ativar');
+            const adicionar = botao('Salvar e ativar', 'btn btn-azul', '', 'mais');
             adicionar.type = 'submit';
             const aviso = el('p', 'aviso', 'Use o número de página do Oracle APEX (ex.: 280) ou seu link interno.');
             formulario.append(nome, pagina, adicionar);
@@ -1483,7 +1739,7 @@
                     info.append(el('span', 'opcao-nome', item.nome), el('span', 'opcao-grupo', item.grupo));
                     linha.append(check, info, el('span', 'pagina-chip', `P. ${item.pagina}`));
                     if (personalizados.some(x => x.pagina === item.pagina)) {
-                        const remover = botao('×', 'remover-custom', `Excluir atalho personalizado ${item.nome}`);
+                        const remover = botao('', 'remover-custom', `Excluir atalho personalizado ${item.nome}`, 'lixeira');
                         remover.addEventListener('click', e => {
                             e.preventDefault(); e.stopPropagation();
                             if (!window.confirm(`Excluir o atalho personalizado “${item.nome}”?`)) return;
@@ -1507,15 +1763,13 @@
 
         function criarCabecalhoLote(titulo, subtitulo, voltarPara) {
             const cabecalho = el('div', 'cabecalho');
-            const tituloArea = el('div');
+            const tituloArea = el('div', 'titulo-area');
             tituloArea.append(el('h2', 'titulo', titulo), el('p', 'subtitulo', subtitulo));
-            const acoes = el('div', 'acoes');
-            const voltar = botao('←', 'btn btn-icone', 'Voltar');
+            const voltar = botao('', 'btn btn-icone', 'Voltar', 'seta-voltar');
             voltar.addEventListener('click', () => mudarTela(voltarPara));
-            const fechar = botao('×', 'btn btn-icone', 'Ocultar painel');
+            const fechar = botao('', 'btn btn-icone', 'Ocultar painel', 'fechar');
             fechar.addEventListener('click', () => atualizarPainel(false));
-            acoes.append(voltar, fechar);
-            cabecalho.append(tituloArea, acoes);
+            cabecalho.append(voltar, tituloArea, fechar);
             topo.appendChild(cabecalho);
         }
 
@@ -1532,7 +1786,7 @@
             criarCabecalhoLote('Abrir várias páginas', 'Conjuntos salvos • Cada página em sua própria guia', 'ativos');
             const barra = el('div', 'barra-acoes');
             barra.append(el('span', 'contagem', `${conjuntos.length} conjunto${conjuntos.length !== 1 ? 's' : ''} salvo${conjuntos.length !== 1 ? 's' : ''}`));
-            const adicionar = botao('＋ Novo conjunto', 'btn btn-azul');
+            const adicionar = botao('Novo conjunto', 'btn btn-azul', '', 'mais');
             adicionar.addEventListener('click', () => editarConjunto());
             barra.append(adicionar);
             topo.appendChild(barra);
@@ -1548,19 +1802,20 @@
                 const item = el('section', 'grupo-lote');
                 const superior = el('div', 'grupo-topo');
                 const titulo = el('h3', 'grupo-titulo', grupo.nome);
-                const marcador = el('span', 'pagina-chip',
-                    grupo.id === conjuntoPrincipal ? '★ Principal' : `${totalGuiasConjunto(grupo)} guias`);
+                const ehPrincipal = grupo.id === conjuntoPrincipal;
+                const marcador = el('span', `pagina-chip${ehPrincipal ? ' chip-principal' : ''}`,
+                    ehPrincipal ? '★ Principal' : textoGuias(totalGuiasConjunto(grupo)));
                 superior.append(titulo, marcador);
                 const resumo = el('div', 'grupo-sub',
                     grupo.paginas.map(p => `${p.nome} (P. ${p.pagina}${p.vezes === 2 ? ', 2x' : ''})`).join(' • '));
                 const botoes = el('div', 'grupo-botoes');
-                const abrir = botao(`▶ Abrir ${totalGuiasConjunto(grupo)} guias`, 'btn btn-azul botao-grande',
-                    `Abrir todas as páginas do conjunto ${grupo.nome}`);
+                const abrir = botao(`Abrir ${textoGuias(totalGuiasConjunto(grupo))}`, 'btn btn-azul botao-grande',
+                    `Abrir todas as páginas do conjunto ${grupo.nome}`, 'abrir');
                 abrir.addEventListener('click', () => abrirConjunto(grupo, aviso.mostrar));
-                const editar = botao('✎ Editar', 'btn');
+                const editar = botao('Editar', 'btn', '', 'editar');
                 editar.addEventListener('click', () => editarConjunto(grupo.id));
-                const preferir = botao(grupo.id === conjuntoPrincipal ? '★ Principal' : '☆ Tornar principal',
-                    'btn btn-preferido', 'Usar este conjunto no botão principal dos atalhos rápidos');
+                const preferir = botao(ehPrincipal ? 'Principal' : 'Tornar principal',
+                    'btn btn-preferido', 'Usar este conjunto no botão principal dos atalhos rápidos', 'estrela');
                 preferir.disabled = grupo.id === conjuntoPrincipal;
                 preferir.addEventListener('click', () => {
                     if (!salvarPrincipal(grupo.id)) {
@@ -1569,7 +1824,7 @@
                     }
                     renderConjuntos();
                 });
-                const excluir = botao('Excluir', 'btn btn-vermelho');
+                const excluir = botao('', 'btn btn-vermelho btn-excluir', `Excluir o conjunto ${grupo.nome}`, 'lixeira');
                 excluir.addEventListener('click', () => {
                     if (!window.confirm(`Excluir o conjunto “${grupo.nome}”? Os atalhos individuais continuarão como estão.`)) return;
                     const anterior = conjuntos;
@@ -1644,7 +1899,7 @@
                     numeroPagina.value = achado.pagina;
                 }
             });
-            const adicionar = botao('＋ Incluir página', 'btn btn-azul');
+            const adicionar = botao('Incluir página', 'btn btn-azul', '', 'mais');
             const avisoEntrada = criarAvisoLote();
             adicionar.addEventListener('click', () => {
                 const num = interpretarNumeroDaPagina(numeroPagina.value);
@@ -1681,7 +1936,7 @@
                     const item = el('div', 'item-lote');
                     const topoItem = el('div', 'item-lote-topo');
                     topoItem.append(el('span', 'numero-lote', `Página ${indice + 1}`));
-                    const remover = botao('× Remover', 'btn btn-vermelho');
+                    const remover = botao('Remover', 'btn btn-vermelho', '', 'lixeira');
                     remover.addEventListener('click', () => {
                         rascunhoConjunto.paginas.splice(indice, 1); desenharPaginas();
                     });
@@ -1715,7 +1970,7 @@
             }
             desenharPaginas();
             const rodapeEditor = el('div', 'lote-rodape');
-            const salvar = botao('✓ Salvar conjunto', 'btn btn-azul');
+            const salvar = botao('Salvar conjunto', 'btn btn-azul', '', 'confirmar');
             salvar.addEventListener('click', () => {
                 const nome = rascunhoConjunto.nome.trim().slice(0, 90);
                 if (!nome) { aviso.mostrar('Dê um nome ao conjunto antes de salvar.', true); return; }
@@ -1745,6 +2000,8 @@
         }
 
         function renderizar() {
+            dock.classList.toggle('compacto', tela === 'ativos');
+            rodape.classList.toggle('oculto', tela === 'ativos');
             if (tela === 'gerenciar') renderGerenciar();
             else if (tela === 'conjuntos') renderConjuntos();
             else if (tela === 'editor-lote') renderEditorLote();
