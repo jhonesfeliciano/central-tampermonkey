@@ -157,6 +157,17 @@
       "enabled": true
     },
     {
+      "id": "romance-atalhos-regioes",
+      "name": "Romance | Atalhos de Regiões (Notas Perdidas Detalhadas)",
+      "version": "1.1.0",
+      "file": "scripts/romance-atalhos-regioes.js",
+      "sha256": "976fb214b802d59328b6719fe2c68ba78bf5a08d670824ed606fb5832432535a",
+      "matches": [
+        "https://sistema.romancemoda.com.br/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-botao-colar-cpf",
       "name": "Romance - Botão Colar CPF",
       "version": "1.0",
