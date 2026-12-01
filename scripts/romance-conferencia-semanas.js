@@ -1,6 +1,6 @@
 // @central-id romance-conferencia-semanas
 // @central-name Romance | Conferência de Semanas (Notas Perdidas Detalhadas)
-// @central-version 1.2.0
+// @central-version 1.2.1
 // @central-match https://sistema.romancemoda.com.br/*
 // @central-enabled true
 
@@ -66,12 +66,17 @@
   #rmc-painel .rmc-btn:hover{background:#fff;box-shadow:0 3px 10px rgba(111,66,193,.18)}
   #rmc-painel .rmc-btn.rmc-on{background:#e5484d;color:#fff;border-color:transparent}
   #rmc-painel .rmc-btn:disabled{opacity:.45;cursor:default;box-shadow:none}
-  #rmc-painel .rmc-grid{display:flex;flex-wrap:wrap;gap:8px}
-  #rmc-painel .rmc-reg{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:14px;border:1px solid #eee7f7;background:#fcfbff;font-size:12px}
-  #rmc-painel .rmc-reg b{color:#3a3366;font-size:13px;margin-right:2px}
-  #rmc-painel .rmc-reg .rmc-pad{color:#8a84a6;font-size:11px}
-  #rmc-painel .rmc-reg button.rmc-tag{border:none;cursor:pointer}
-  #rmc-painel .rmc-reg button.rmc-tag:hover{filter:brightness(.95)}
+  #rmc-painel .rmc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  #rmc-painel .rmc-reg{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid #eee7f7;
+    background:#fcfbff;font-size:12px;min-width:0}
+  #rmc-painel .rmc-reg b{color:#3a3366;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rmc-painel .rmc-reg .rmc-pad{color:#8a84a6;font-size:11px;margin-top:-4px;margin-bottom:2px}
+  #rmc-painel .rmc-reg .rmc-lin{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;
+    padding:5px 10px;border-radius:10px;font:600 12px "Segoe UI",system-ui,sans-serif;border:none;text-align:left;box-sizing:border-box}
+  #rmc-painel .rmc-reg .rmc-lin strong{font-size:14px}
+  #rmc-painel .rmc-reg button.rmc-lin{cursor:pointer}
+  #rmc-painel .rmc-reg button.rmc-lin:hover{filter:brightness(.95)}
+  #rmc-painel .rmc-reg .rmc-lin.rmc-zero{opacity:.5}
   #rmc-painel .rmc-reg.rmc-tem{border-color:#f3b9b9;background:#fff8f8}
   #rmc-painel .rmc-leg{margin-top:8px;font-size:11px;color:#8a84a6}
   @media print{#rmc-painel,.rmc-badge{display:none!important}}
@@ -295,15 +300,16 @@
             ${soAjustar ? 'Mostrar todas as linhas' : 'Mostrar só as linhas a ajustar'}</button>
         </div>
       </div>
-      <div class="rmc-grid">
+      <div class="rmc-grid" style="grid-template-columns:repeat(${Math.max(regs.length, 1)},minmax(0,1fr))">
         ${regs.map((r, i) => `
           <div class="rmc-reg${r.ajustar.length ? ' rmc-tem' : ''}">
-            <b>${esc(r.nome)}</b><span class="rmc-pad" title="Distribuição → Cobrança da maioria das notas sem remarcação${r.padrao ? ' (' + r.padrao.qtd + ' notas)' : ''}">padrão ${r.padrao ? esc(r.padrao.dist + ' → ' + r.padrao.cob) : '—'}</span>
-            <span class="rmc-tag rmc-ok" title="Normais">${r.normais}</span>
-            <span class="rmc-tag rmc-atr" title="Atrasadas (remarcadas)">${r.atrasadas}</span>
+            <b title="${esc(r.nome)}">${esc(r.nome)}</b>
+            <span class="rmc-pad" title="Distribuição → Cobrança da maioria das notas sem remarcação${r.padrao ? ' (' + r.padrao.qtd + ' notas)' : ''}">padrão ${r.padrao ? esc(r.padrao.dist + ' → ' + r.padrao.cob) : '—'}</span>
+            <span class="rmc-lin rmc-ok" title="Normais">✔ Normais <strong>${r.normais}</strong></span>
+            <span class="rmc-lin rmc-atr" title="Atrasadas (remarcadas)">⏱ Atrasadas <strong>${r.atrasadas}</strong></span>
             ${r.ajustar.length
-              ? `<button type="button" class="rmc-tag rmc-aj" data-rmc="reg" data-idx="${i}" title="Clique para ir às linhas a ajustar desta região">⚠ ${r.ajustar.length}</button>`
-              : `<span class="rmc-tag rmc-aj" style="opacity:.5" title="Nada a ajustar">0</span>`}
+              ? `<button type="button" class="rmc-lin rmc-aj" data-rmc="reg" data-idx="${i}" title="Clique para ir às linhas a ajustar desta região">⚠ A ajustar <strong>${r.ajustar.length}</strong></button>`
+              : `<span class="rmc-lin rmc-aj rmc-zero" title="Nada a ajustar">⚠ A ajustar <strong>0</strong></span>`}
           </div>`).join('')}
       </div>
       <div class="rmc-leg">Verde = normais (Qtd Remarcada 0 e mesma Distribuição → Cobrança da maioria da região) · Laranja = atrasadas (Qtd Remarcada &gt; 0) · Vermelho = Qtd Remarcada 0 mas com Distribuição → Cobrança diferente da maioria da região.</div>`;
