@@ -179,6 +179,17 @@
       "enabled": true
     },
     {
+      "id": "romance-conferencia-semanas",
+      "name": "Romance | Conferência de Semanas (Notas Perdidas Detalhadas)",
+      "version": "1.2.0",
+      "file": "scripts/romance-conferencia-semanas.js",
+      "sha256": "254ce0657d507b799506eb71257c7a5db73574a3549c0243cfc30b4f119c1c5c",
+      "matches": [
+        "https://sistema.romancemoda.com.br/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-copiar-cliente-codigo-antecipacao",
       "name": "Romance | Copiar Cliente e Código + Automatizar Antecipação",
       "version": "3.5.0",
