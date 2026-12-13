@@ -97,6 +97,18 @@
       "enabled": true
     },
     {
+      "id": "romance-acertos-abrir-lapis",
+      "name": "Romance | Acertos - Abrir todos os lápis",
+      "version": "1.1.1",
+      "file": "scripts/romance-acertos-abrir-lapis.js",
+      "sha256": "266dc599ac3e51e79f4daf2e4569872ef4069614598fdded2c735e9d8d275567",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*",
+        "http://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-acertos-pendentes-ferramentas-tabela",
       "name": "Romance | Acertos Pendentes - Ferramentas da tabela",
       "version": "6.0.1",
