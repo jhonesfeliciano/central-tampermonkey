@@ -88,9 +88,9 @@
     {
       "id": "projeto-30-acertos-automaticos-clientes-compras",
       "name": "Projeto 30 — Acertos automáticos (Clientes + Compras)",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "file": "scripts/projeto-30-acertos-automaticos-clientes-compras.js",
-      "sha256": "8519d81eaf3cc3f903b2210e97a56f9aea46808517728c8a0af1a3355eec2efa",
+      "sha256": "0a6589b34b6e28c76fdaf9b81284fc861880ccfe30c27ebb3a3fe09b0f59a6af",
       "matches": [
         "https://sistema.romancemoda.com.br/apex/*"
       ],
