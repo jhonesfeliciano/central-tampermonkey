@@ -1,16 +1,27 @@
 // @central-id projeto-30-acertos-automaticos-clientes-compras
 // @central-name Projeto 30 — Acertos automáticos (Clientes + Compras)
-// @central-version 1.0.1
+// @central-version 1.1.0
 // @central-match https://sistema.romancemoda.com.br/apex/*
 // @central-enabled true
 
 // Módulo gerado pela Central. Envie este arquivo para scripts/ no GitHub.
 // Não instale individualmente no Tampermonkey.
+// 1.1.0 — correção de valores somados a mais:
+//   • a mesma linha de acerto (mesmo P75_IDFECHAMENTOREPRES, ou linha idêntica) só conta uma vez;
+//   • o código do distribuidor é lido do link da própria linha; dois códigos na mesma linha = não confia;
+//   • um mesmo código com nomes diferentes não é mais somado: cada nome vai separado para associação;
+//   • nome com (INATIVO)/(INATIVA) não se mistura mais com o nome ativo igual;
+//   • linhas extras de outros scripts (total da semana, interface) são ignoradas.
 (function(){
 'use strict';
 const AC_SCHEMA='projeto30-acertos-v1';
 function acName(value){
-  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(inativ[oa]\)/gi,'').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase();
+  return String(value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(inativ[oa]\)/gi,'').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase();
+}
+/* Igual a acName, mas mantém INATIVO/INATIVA: separa "Maria" de "Maria (INATIVA)".
+   Para nomes sem a marca, o resultado é idêntico ao de acName (chaves antigas preservadas). */
+function acStrictName(value){
+  return String(value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,' ').trim().toLowerCase();
 }
 function acPeriod(text){
   const value=String(text||'');
@@ -31,7 +42,7 @@ function acInteger(text){
   return number;
 }
 function acCents(text){
-  const clean=String(text??'').replace(/R\$/gi,'').replace(/[\s\u00a0]/g,'');
+  const clean=String(text??'').replace(/R\$/gi,'').replace(/[\s ]/g,'');
   if(clean===''||/^[-–—]$/.test(clean))return 0;
   if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(clean))throw Error('Valor de Geral inválido: '+clean);
   const parts=clean.replace(/\./g,'').split(',');
@@ -56,62 +67,63 @@ function acValidatePacket(raw){
     keys.add(row.key);
     if(typeof row.name!=='string'||!row.name.trim()||row.name.length>240)throw Error('Nome de origem inválido.');
     if(!Number.isSafeInteger(row.clientes)||row.clientes<0||!Number.isSafeInteger(row.comprasCents)||row.comprasCents<0)throw Error('Valores de clientes/compras inválidos.');
-    return {key:row.key,name:row.name.trim(),clientes:row.clientes,comprasCents:row.comprasCents};
+    const out={key:row.key,name:row.name.trim(),clientes:row.clientes,comprasCents:row.comprasCents};
+    // Campos informativos (1.1.0): quantas linhas de acerto somaram e quantas repetidas foram ignoradas.
+    if(Number.isSafeInteger(row.parts)&&row.parts>0&&row.parts<=500)out.parts=row.parts;
+    if(Number.isSafeInteger(row.dupes)&&row.dupes>0&&row.dupes<=500)out.dupes=row.dupes;
+    return out;
   });
   return {schema:AC_SCHEMA,id:raw.id,capturedAt:raw.capturedAt,source:{host:raw.source.host,app:'2001',page:'74',company:String(raw.source.company||'').slice(0,100),companyId:String(raw.source.companyId||'').slice(0,30)},period:{...period,open:raw.period.open===true,label:String(raw.period.label||'').slice(0,100)},rows};
 }
-function acMissing(packet,mappings,distributors){
-  const ids=new Set(distributors.map(d=>d.id));
-  return packet.rows.filter(row=>{const m=mappings[row.key];return !m||(!m.ignore&&!ids.has(m.targetId));});
-}
-function acApplySnapshot(current,packet,mappings,stamp){
-  const rows=JSON.parse(JSON.stringify((Array.isArray(current)?current:Object.values(current||{})).filter(row=>row&&typeof row.id==='string')));
-  const missing=acMissing(packet,mappings,rows);
-  if(missing.length)throw Error('Há nomes sem associação válida: '+missing.map(r=>r.name).join(', '));
-  if(!Number.isFinite(stamp)||stamp<=0)throw Error('O envio ainda não recebeu a data do servidor.');
-  const groups=new Map();
-  for(const row of packet.rows){
-    const mapping=mappings[row.key];
-    if(mapping.ignore)continue;
-    const item=groups.get(mapping.targetId)||{clientes:0,comprasCents:0,keys:[]};
-    item.clientes+=row.clientes;item.comprasCents+=row.comprasCents;item.keys.push(row.key);
-    if(!Number.isSafeInteger(item.clientes)||!Number.isSafeInteger(item.comprasCents))throw Error('Soma recebida acima do limite.');
-    groups.set(mapping.targetId,item);
-  }
-  let applied=0,skipped=0;
-  const {year,week}=packet.period;
-  for(const [id,value] of groups){
-    const target=rows.find(d=>d.id===id);
-    const previous=target.acertosSync?.[year]?.[week];
-    // Um reenvio já aplicado ou um lote atrasado nunca substitui o mais recente.
-    if(previous&&(previous.id===packet.id||Number(previous.stamp)>=stamp)){skipped++;continue;}
-    target.data??={};target.data[year]??={};target.data[year][week]=value.clientes;
-    target.compras??={};target.compras[year]??={};target.compras[year][week]=value.comprasCents;
-    target.acertosSync??={};target.acertosSync[year]??={};
-    target.acertosSync[year][week]={id:packet.id,stamp,sourceKeys:value.keys.sort().join(',')};
-    applied++;
-  }
-  return {rows,applied,skipped};
-}
 
-function acRepresentativeId(row){
-  for(const link of row.querySelectorAll('a[href]')){
-    let value=link.getAttribute('href')||'';
-    for(let i=0;i<3;i++){try{value=decodeURIComponent(value);}catch{break;}}
-    const match=value.match(/f\?p=([^&#]+)/i);
-    if(!match)continue;
-    const fields=match[1].split(':');
-    const names=(fields[6]||'').split(','),values=(fields[7]||'').split(',');
-    const index=names.findIndex(name=>/_IDREPRESENTANTE$/.test(name));
-    if(index>=0&&/^\d+$/.test(values[index]||''))return values[index];
-  }
-  return null;
+/* Lê os itens de página (f?p=...:nomes:valores) de um link do APEX. */
+function acLinkItems(link){
+  let value=link.getAttribute('href')||'';
+  for(let i=0;i<3;i++){try{value=decodeURIComponent(value);}catch{break;}}
+  const match=value.match(/f\?p=([^&#]+)/i);
+  if(!match)return null;
+  const fields=match[1].split(':');
+  const names=(fields[6]||'').split(','),values=(fields[7]||'').split(',');
+  const items={};
+  names.forEach((name,i)=>{if(name)items[name.trim().toUpperCase()]=String(values[i]||'').trim();});
+  return items;
 }
+function acPick(items,suffix){
+  const name=Object.keys(items).find(key=>key.endsWith(suffix));
+  const value=name?items[name]:'';
+  return /^\d+$/.test(value)?value:null;
+}
+/* Código do distribuidor e do acerto da linha. Usa primeiro os links da célula do nome;
+   se a linha tiver links com códigos de distribuidor diferentes, não confia em nenhum. */
+function acRowIds(row,nameCell){
+  const read=links=>{
+    const reps=new Set(),acertos=new Set();
+    for(const link of links){
+      const items=acLinkItems(link);if(!items)continue;
+      const rep=acPick(items,'_IDREPRESENTANTE');if(rep)reps.add(rep);
+      const acerto=acPick(items,'_IDFECHAMENTOREPRES');if(acerto)acertos.add(acerto);
+    }
+    return {reps:[...reps],acertos:[...acertos]};
+  };
+  let found=nameCell?read(nameCell.querySelectorAll('a[href]')):{reps:[],acertos:[]};
+  if(!found.reps.length)found=read(row.querySelectorAll('a[href]'));
+  return {rep:found.reps.length===1?found.reps[0]:null,acerto:found.acertos.length===1?found.acertos[0]:null,ambiguous:found.reps.length>1};
+}
+// Compatibilidade com chamadas antigas.
+function acRepresentativeId(row){return acRowIds(row,null).rep;}
 function acReportTable(doc){
   return [...doc.querySelectorAll('table.a-IRR-table')].find(table=>{
     const heads=[...table.querySelectorAll('th')];
     return [['Distribuidor','REPRESENTANTE'],['Novas','QTDNOTASNOVAS'],['Geral','TOTALGERAL']].every(([name,id])=>heads.some(h=>h.id===id||acName(h.textContent)===acName(name)));
   })||null;
+}
+/* Linhas de dados da própria tabela do relatório (sem tabelas internas, totais ou interface de outros scripts). */
+function acDataRows(table){
+  return [...table.querySelectorAll('tr')].filter(tr=>
+    tr.closest('table')===table&&
+    !tr.querySelector('td.a-IRR-aggregate')&&
+    !tr.matches('.tm-weekly-total-row,[data-lm-ui],[data-tm-total],[data-p30-extra]')&&
+    !tr.closest('[data-lm-ui]'));
 }
 async function acExtractReport(doc){
   const select=doc.getElementById('P0_IDFECHAMENTO');
@@ -129,44 +141,72 @@ async function acExtractReport(doc){
   const companySelect=doc.getElementById('P0_IDFILIAL');
   const companyId=String(companySelect?.value||'sem_empresa');
   if(!/^[a-z0-9_]{1,30}$/i.test(companyId))throw Error('Empresa não identificada.');
-  const groups=new Map();
-  let dataRows=0;
-  for(const tr of table.querySelectorAll('tr')){
-    if(tr.querySelector('td.a-IRR-aggregate'))continue;
-    const cells=[...tr.querySelectorAll('td[headers]')];
+
+  // 1) Lê cada linha do relatório.
+  const entries=[];
+  for(const tr of acDataRows(table)){
+    const cells=[...tr.querySelectorAll('td[headers]')].filter(td=>td.closest('tr')===tr);
     // O APEX desta página usa inclusive IDs com espaço, como “Referente a”.
     const cell=id=>cells.find(td=>(' '+(td.getAttribute('headers')||'').replace(/\s+/g,' ')+' ').includes(' '+id+' '));
     const nameCell=cell(columns.name),clientCell=cell(columns.clientes),moneyCell=cell(columns.compras);
     if(!nameCell&&!clientCell&&!moneyCell)continue;
     if(!nameCell||!clientCell||!moneyCell)throw Error('Linha incompleta no relatório; o envio foi adiado.');
     const name=nameCell.textContent.replace(/\s+/g,' ').trim();
-    if(!name)continue;
+    if(!name||/^total\b/i.test(acStrictName(name)))continue;
     const ref=cell(columns.period);
     if(!ref)throw Error('A coluna Ref A precisa estar visível para conferir a semana dos valores.');
     const rowPeriod=acPeriod(ref.textContent);
     if(!rowPeriod||rowPeriod.week!==period.week||rowPeriod.year!==period.year)throw Error('A semana da tabela ainda não corresponde ao fechamento selecionado. Aguarde a atualização.');
-    const rep=acRepresentativeId(tr);
-    const key=rep?`c${companyId}_r${rep}`:`c${companyId}_n${(await acHash(acName(name))).slice(0,40)}`;
-    const item=groups.get(key)||{key,name,clientes:0,comprasCents:0};
-    item.clientes+=acInteger(clientCell.textContent);
-    item.comprasCents+=acCents(moneyCell.textContent);
-    if(!Number.isSafeInteger(item.clientes)||!Number.isSafeInteger(item.comprasCents))throw Error('Soma acima do limite.');
-    groups.set(key,item);dataRows++;
+    const ids=acRowIds(tr,nameCell);
+    const strict=acStrictName(name);
+    const clientes=acInteger(clientCell.textContent),comprasCents=acCents(moneyCell.textContent);
+    // Assinatura do acerto: o código do acerto, ou o conteúdo completo da linha quando não houver código.
+    const signature=ids.acerto?'a:'+ids.acerto:'l:'+cells.map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('|');
+    entries.push({name,strict,rep:ids.rep,clientes,comprasCents,signature});
   }
-  if(!dataRows)throw Error('Nenhum distribuidor com dados foi encontrado no relatório.');
-  const rows=[...groups.values()].sort((a,b)=>a.key.localeCompare(b.key));
+  if(!entries.length)throw Error('Nenhum distribuidor com dados foi encontrado no relatório.');
+
+  // 2) Chave de cada linha. Um código de distribuidor só vale se todas as linhas com ele tiverem o mesmo nome.
+  const namesByRep=new Map();
+  for(const e of entries)if(e.rep){const set=namesByRep.get(e.rep)||new Set();set.add(e.strict);namesByRep.set(e.rep,set);}
+  const nameKeys=new Map();
+  const nameKey=async strict=>{if(!nameKeys.has(strict))nameKeys.set(strict,`c${companyId}_n${(await acHash(strict)).slice(0,40)}`);return nameKeys.get(strict);};
+  for(const e of entries)e.key=e.rep&&namesByRep.get(e.rep).size===1?`c${companyId}_r${e.rep}`:await nameKey(e.strict);
+
+  // 3) A mesma linha de acerto repetida conta uma vez; acertos diferentes do mesmo distribuidor são somados.
+  const groups=new Map(),seen=new Set();
+  let duplicated=0;
+  for(const e of entries){
+    const item=groups.get(e.key)||{key:e.key,name:e.name,clientes:0,comprasCents:0,parts:0,dupes:0};
+    groups.set(e.key,item);
+    const seal=e.key+'\u0001'+e.signature;
+    if(seen.has(seal)){item.dupes++;duplicated++;continue;}
+    seen.add(seal);
+    item.clientes+=e.clientes;item.comprasCents+=e.comprasCents;item.parts++;
+    if(!Number.isSafeInteger(item.clientes)||!Number.isSafeInteger(item.comprasCents))throw Error('Soma acima do limite.');
+  }
+  const rows=[...groups.values()].sort((a,b)=>a.key.localeCompare(b.key)).map(item=>{
+    const row={key:item.key,name:item.name,clientes:item.clientes,comprasCents:item.comprasCents};
+    if(item.parts>1)row.parts=item.parts;
+    if(item.dupes)row.dupes=item.dupes;
+    return row;
+  });
   const source={host:'sistema.romancemoda.com.br',app:'2001',page:'74',company:companySelect?.selectedOptions?.[0]?.textContent.trim()||companyId,companyId};
   const label=selected.textContent.replace(/\s+/g,' ').trim();
   const fingerprint=await acHash(JSON.stringify({source,period,rows}));
-  return {schema:AC_SCHEMA,id:'ac_'+fingerprint.slice(0,48),capturedAt:Date.now(),source,period:{...period,label,open:/\baberto\b/i.test(label)},rows};
+  const packet={schema:AC_SCHEMA,id:'ac_'+fingerprint.slice(0,48),capturedAt:Date.now(),source,period:{...period,label,open:/\baberto\b/i.test(label)},rows};
+  Object.defineProperty(packet,'_stats',{value:{lines:entries.length,duplicated,summed:rows.filter(r=>r.parts>1).length},enumerable:false});
+  return packet;
 }
 
 const AC_DB='https://acompanhamentos-reta-final-default-rtdb.firebaseio.com';
 const AC_QUEUE='acompanhamento_30_notas_por_ciclo/principal/acertos_auto/lotes';
 if(location.hostname!=='sistema.romancemoda.com.br'||document.getElementById('pFlowId')?.value!=='2001'||document.getElementById('pFlowStepId')?.value!=='74')return;
+if(document.getElementById('p30-acertos-sender'))return; // nunca duas instâncias na mesma página
 let acSending=false,acTimer=0,acLastPacket=null,acLastError='',acAcknowledgement=0;
 const acUi=document.createElement('span');
 acUi.id='p30-acertos-sender';
+acUi.setAttribute('data-lm-ui','');
 acUi.style.cssText='display:inline-flex;order:1000;align-items:center;flex-wrap:wrap;gap:7px;margin-left:8px;vertical-align:middle;font:12px Segoe UI,Arial,sans-serif';
 const acSendButton=document.createElement('button');
 acSendButton.type='button';acSendButton.textContent='Enviar dados';
@@ -180,6 +220,13 @@ function acSetStatus(text,error=false){
   if(acStatus.textContent!==text)acStatus.textContent=text;
   acStatus.style.color=error?'#b85b0a':'#08683c';
   acStatus.title=text;
+}
+function acStatsText(packet){
+  const s=packet?._stats;if(!s)return '';
+  const parts=[];
+  if(s.duplicated)parts.push(s.duplicated+' linha(s) repetida(s) ignorada(s)');
+  if(s.summed)parts.push(s.summed+' nome(s) com mais de um acerto somado');
+  return parts.length?' • '+parts.join(' • '):'';
 }
 function acRequest(method,path,data,headers={}){
   return new Promise((resolve,reject)=>GM_xmlhttpRequest({
@@ -239,7 +286,7 @@ async function acSend(manual=false){
     if(first.id!==packet.id)throw Error('Os valores estão mudando. O envio será tentado quando o relatório estabilizar.');
     const signature=packet.id;
     if(!manual&&GM_getValue('p30_last_signature','')===signature){
-      if(!acLastPacket){acSetStatus('Dados desta semana já enviados.');acLastPacket=packet;acWatchReceipt(GM_getValue('p30_last_job_id',signature));}
+      if(!acLastPacket){acSetStatus('Dados desta semana já enviados.'+acStatsText(packet));acLastPacket=packet;acWatchReceipt(GM_getValue('p30_last_job_id',signature));}
       else if(acLastError)acSetStatus('Dados já enviados para esta semana.');
       acLastError='';return;
     }
@@ -252,11 +299,11 @@ async function acSend(manual=false){
       const etag=existing.headers.match(/^etag:\s*(.+)$/im)?.[1]?.trim();
       if(!etag)throw Error('O servidor não confirmou o controle de duplicidade. Tente Enviar dados novamente.');
       try{
-        await acRequest('PUT',path,{payload:packet,createdAt:{'.sv':'timestamp'},status:'pending'},{'if-match':etag});
+        await acRequest('PUT',path,{payload:acLastPacket,createdAt:{'.sv':'timestamp'},status:'pending'},{'if-match':etag});
       }catch(e){if(e.status!==412)throw e;}
     }
     GM_setValue('p30_last_signature',signature);GM_setValue('p30_last_job_id',packet.id);acLastError='';
-    acSetStatus(existing.value?.status==='processed'?'Estes dados já foram importados no HTML.':'Enviado • semana '+packet.period.week+'/'+packet.period.year+' • aguardando o HTML.');
+    acSetStatus((existing.value?.status==='processed'?'Estes dados já foram importados no HTML.':'Enviado • semana '+packet.period.week+'/'+packet.period.year+' • aguardando o HTML.')+acStatsText(packet));
     acWatchReceipt(packet.id);
   }catch(e){acLastError=e.message||String(e);acSetStatus(acLastError,true);}
   finally{acSending=false;acSendButton.disabled=false;}
