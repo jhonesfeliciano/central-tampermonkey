@@ -109,6 +109,18 @@
       "enabled": true
     },
     {
+      "id": "romance-acertos-pendentes-contador-para-atender",
+      "name": "Romance | Contador Para Atender por Distribuidor",
+      "version": "2.0.1",
+      "file": "scripts/romance-acertos-pendentes-contador-para-atender.js",
+      "sha256": "d93091761ff3f6793ed2cf9faff0ca986296a13a35f1ad059d0c1790680e2d79",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*",
+        "http://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-acertos-pendentes-ferramentas-tabela",
       "name": "Romance | Acertos Pendentes - Ferramentas da tabela",
       "version": "6.0.1",
