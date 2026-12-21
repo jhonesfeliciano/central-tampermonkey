@@ -143,6 +143,17 @@
       "enabled": true
     },
     {
+      "id": "romance-ajuste-automatico-regiao-notas-perdidas",
+      "name": "Romance | Ajuste automático de região (Notas Perdidas Detalhadas)",
+      "version": "1.3.1",
+      "file": "scripts/romance-ajuste-automatico-regiao-notas-perdidas.js",
+      "sha256": "a780731b269ce9333254da3cd165922692c6bdbb2a0e52243fc2cb2d0c644894",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-aprovacao-cadastros",
       "name": "Romance | Aprovação de Cadastros em Lote",
       "version": "1.0.0",
