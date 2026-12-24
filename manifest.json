@@ -97,6 +97,17 @@
       "enabled": true
     },
     {
+      "id": "romance-404-botoes-aplicar-no-topo",
+      "name": "Romance | Botões Aplicar no topo (Atualizar Notas de Venda)",
+      "version": "1.0.0",
+      "file": "scripts/romance-404-botoes-aplicar-no-topo.js",
+      "sha256": "42dc3a2df03bfa36912ebd25f6f0a393777b4a3ca245fd1c25f74a3094194d6f",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-acertos-abrir-lapis",
       "name": "Romance | Acertos - Abrir todos os lápis",
       "version": "1.1.1",
