@@ -326,6 +326,17 @@
       "enabled": true
     },
     {
+      "id": "romance-usar-regiao-da-semana-selecionada",
+      "name": "Romance | Usar Região da Semana Selecionada",
+      "version": "1.0.0",
+      "file": "scripts/romance-usar-regiao-da-semana-selecionada.js",
+      "sha256": "298929421c2e61acb9d1a15f35b6ebbc8a7ef39d1c22f770fc0f0d18437a1403",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "sistema-romance-atalhos-rapidos",
       "name": "Sistema Romance - Atalhos Rápidos",
       "version": "2.3.0",
