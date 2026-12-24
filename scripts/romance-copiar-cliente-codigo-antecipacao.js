@@ -1,18 +1,21 @@
-// ==UserScript==
-// @name         Romance | Consulta CPF + Notas + Antecipação Automática
-// @namespace    romance-unificado
-// @version      5.0
-// @description  Cola o CPF e todo o processo roda em segundo plano: na Consulta Doc. só aparecem a confirmação Sim/Não e o aviso de concluído (cliente + código copiados).
-// @match        https://sistema.romancemoda.com.br/apex/*
-// @run-at       document-idle
-// @grant        GM_openInTab
-// @grant        GM_setClipboard
-// @grant        GM_registerMenuCommand
-// @grant        unsafeWindow
-// @grant        window.close
-// ==/UserScript==
+// @central-id romance-ir-notas-cpf-automatico
+// @central-name Romance | Ir para Notas + CPF Automático
+// @central-version 5.1.0
+// @central-match https://sistema.romancemoda.com.br/apex/*
+// @central-enabled true
 
-// ======== SEGUNDO PLANO — V5.0 ========
+// Módulo preparado para Central GitHub (Script Mestre V1.8).
+// V5.1: reúne Consulta CPF + Notas + Antecipação e faz tudo em segundo plano.
+// Na Consulta Doc. aparecem só a pergunta Sim/Não e o aviso de concluído.
+// Substitui a V2.3 deste mesmo módulo (mesmo central-id): não use as duas juntas.
+// ON: ao colar o CPF, valida, pesquisa, lê a nota, pergunta, antecipa e copia.
+// OFF: deixa apenas o interruptor e a página normal do Oracle APEX.
+// Não instale este módulo isoladamente no Tampermonkey.
+
+(function () {
+'use strict';
+
+// ======== SEGUNDO PLANO ========
 // Faz pesquisa, leitura da nota, antecipação e leitura do código FORA da tela.
 // Na Consulta Doc. aparecem só a pergunta Sim/Não e o aviso final.
 //  1º) tenta um quadro (iframe) invisível dentro da própria Consulta Doc.;
@@ -56,11 +59,10 @@ const RomanceSegundoPlano = (function () {
         } catch (_erro) { return null; }
     }
 
-    const ehQuadro = (() => {
-        try {
-            return !!(window.frameElement && window.frameElement.hasAttribute(ATRIBUTO_QUADRO));
-        } catch (_erro) { return false; }
-    })();
+    const ehQuadroInvisivel = win => {
+        try { return !!win.frameElement?.hasAttribute(ATRIBUTO_QUADRO); } catch (_erro) { return false; }
+    };
+    const ehQuadro = ehQuadroInvisivel(window);
     const ehGuia = !ehQuadro && window.top === window.self && !!(idNoFragmento() || lerJobDaGuia());
 
     // ======== ETAPAS (iguais no quadro invisível e na guia de trabalho) ========
@@ -75,6 +77,11 @@ const RomanceSegundoPlano = (function () {
         // Um alert() da página não pode saltar na sua tela; o texto vai para o aviso.
         try {
             win.alert = mensagem => { canal.evento('aviso', textoLimpo(mensagem)); };
+            // Página sem renderização não executa animações; mantém esses retornos vivos.
+            if (ehQuadroInvisivel(win)) {
+                win.requestAnimationFrame = retorno => win.setTimeout(() => retorno(win.performance.now()), 16);
+                win.cancelAnimationFrame = id => win.clearTimeout(id);
+            }
         } catch (_erro) { /* segue */ }
 
         const pagina = textoLimpo($('pFlowStepId')?.value);
@@ -428,12 +435,9 @@ const RomanceSegundoPlano = (function () {
         const quadro = document.createElement('iframe');
         quadro.setAttribute(ATRIBUTO_QUADRO, job.id);
         quadro.setAttribute('aria-hidden', 'true');
-        quadro.inert = true;   // a página de dentro não pode roubar o foco nem o teclado
-        quadro.tabIndex = -1;
-        Object.assign(quadro.style, {
-            position: 'fixed', left: '-20000px', top: '0', width: '1280px', height: '900px',
-            border: '0', opacity: '0', pointerEvents: 'none'
-        });
+        // display:none é o que impede a página de dentro de roubar o foco: sem isso,
+        // o próximo CPF colado iria parar em um campo da nota escondida.
+        quadro.style.setProperty('display', 'none', 'important');
         quadro.addEventListener('load', () => {
             if (!canal.ativo()) return;
             let win = null;
@@ -692,7 +696,7 @@ const RomanceSegundoPlano = (function () {
     };
 })();
 
-// ======== CONSULTA CPF / PRIMEIRA NOTA — V2.2 ========
+// ======== CONSULTA CPF / PRIMEIRA NOTA — V2.3 (interruptor na faixa roxa) ========
 (function () {
     'use strict';
 
@@ -706,7 +710,11 @@ const RomanceSegundoPlano = (function () {
         regiaoNotas: 'R28041928131699688',
         tabelaNotas: 'report_table_R28041928131699688',
         botaoRolar: 'tm-ir-notas-romance',
-        botaoAuto: 'tm-notas-auto-toggle',
+        botaoAuto: 'tm-notas-auto-toggle', // legado: será removido, não recriado
+        botaoCabecalho: 'tm-notas-auto-cabecalho',
+        estiloCabecalho: 'tm-notas-auto-cabecalho-css',
+        estiloLinha: 'tm-notas-auto-linha-css',
+        cabecalhoRegiao: 'R28041201908699681',
         status: 'tm-notas-auto-status',
         pendencia: 'tm-romance-notas-pesquisa-pendente-v2',
         preferencia: 'tm-romance-notas-automacao-v2',
@@ -850,6 +858,7 @@ const RomanceSegundoPlano = (function () {
         const el = $id(CFG.status);
         if (!el) return;
         el.textContent = mensagem;
+        el.title = mensagem; // Texto completo ao passar o mouse quando houver pouco espaço.
         el.style.color = cor;
     }
 
@@ -914,28 +923,188 @@ const RomanceSegundoPlano = (function () {
         return true;
     }
 
-    function criarBotoes() {
+    // Interruptor ON/OFF dentro da faixa roxa de "Consulta Documento", após o título.
+    // OFF deixa a consulta normal do APEX e os outros scripts sem alteração.
+    function instalarEstiloInterruptor() {
+        if ($id(CFG.estiloCabecalho)) return;
+        const style = document.createElement('style');
+        style.id = CFG.estiloCabecalho;
+        style.textContent = `
+            #${CFG.botaoCabecalho} { display:inline-flex!important; align-items:center!important;
+              flex:0 0 auto!important; margin-left:14px!important; vertical-align:middle!important; }
+            #${CFG.botaoCabecalho} .rnc-switch {
+              box-sizing:border-box!important; position:relative!important; display:inline-block!important;
+              width:78px!important; height:32px!important; padding:0!important; border:0!important;
+              border-radius:999px!important; background:linear-gradient(100deg,#747e89,#a4aab4)!important;
+              cursor:pointer!important; box-shadow:inset 0 2px 5px #0003!important;
+              transition:background .22s ease!important; appearance:none!important; outline:0!important;
+              touch-action:manipulation!important;
+            }
+            #${CFG.botaoCabecalho} .rnc-switch[aria-checked="true"] {
+              background:linear-gradient(100deg,#13c86c,#42ec88)!important;
+            }
+            #${CFG.botaoCabecalho} .rnc-knob {
+              box-sizing:border-box!important; position:absolute!important; top:-2px!important;
+              left:0!important; display:grid!important; place-items:center!important;
+              width:36px!important; height:36px!important; border:3px solid #0b0e11!important;
+              border-radius:50%!important; background:#090b0c!important; box-shadow:0 2px 6px #0008!important;
+              color:#98a2ad!important; font:900 11px/1 'Segoe UI',Arial,sans-serif!important;
+              letter-spacing:.5px!important; transition:transform .22s ease,color .22s ease!important;
+              pointer-events:none!important;
+            }
+            #${CFG.botaoCabecalho} .rnc-knob::before {
+              content:''; position:absolute; inset:3px; border:2px solid #77818c;
+              border-radius:50%; transition:border-color .22s ease;
+            }
+            #${CFG.botaoCabecalho} .rnc-switch[aria-checked="true"] .rnc-knob {
+              transform:translateX(42px); color:#48f99b!important;
+            }
+            #${CFG.botaoCabecalho} .rnc-switch[aria-checked="true"] .rnc-knob::before {
+              border-color:#23ed83!important;
+            }
+            #${CFG.botaoCabecalho} .rnc-switch:focus-visible {
+              outline:2px solid white!important; outline-offset:3px!important;
+            }
+            #${CFG.cabecalhoRegiao} .t-Region-headerItems--title {
+              display:flex!important; align-items:center!important; flex-wrap:wrap!important;
+              gap:2px 0!important;
+            }
+            #${CFG.cabecalhoRegiao} .t-Region-headerItems--title .t-Region-title {
+              flex:0 1 auto!important; margin:0!important;
+            }
+            @media(prefers-reduced-motion:reduce) {
+              #${CFG.botaoCabecalho} .rnc-knob,
+              #${CFG.botaoCabecalho} .rnc-switch { transition:none!important; }
+            }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
+    function atualizarInterruptor() {
+        const botao = $id(CFG.botaoCabecalho)?.querySelector('button');
+        if (!botao) return;
+        const ligado = estaHabilitado();
+        botao.setAttribute('aria-checked', String(ligado));
+        botao.setAttribute('aria-label', 'Automação de Consulta Documento: ' + (ligado ? 'ligada' : 'desligada'));
+        botao.title = ligado
+            ? 'ON — Consulta automática ativa. Clique para desligar.'
+            : 'OFF — Consulta normal do sistema. Clique para ativar a automação.';
+        const texto = botao.querySelector('.rnc-knob');
+        if (texto) texto.textContent = ligado ? 'ON' : 'OFF';
+    }
+
+    function desligarAutomacao() {
+        // Invalida operações assíncronas do próprio script, sem impedir ações manuais do APEX.
+        ++tokenColagem;
+        limparPendencia();
+        RomanceSegundoPlano.cancelarPendentes(); // não interrompe o que você já confirmou
+        bloqueioNovaColagem = false;
+        ultimoAutoCpf = '';
+        $id(CFG.botaoRolar)?.remove();
+        $id(CFG.botaoAuto)?.remove();
+        $id(CFG.status)?.remove();
+    }
+
+    function alternarAutomacao() {
+        const ligado = !estaHabilitado();
+        guardarPreferencia(ligado);
+        if (ligado) {
+            ativarAutomacao();
+        } else {
+            desligarAutomacao();
+        }
+        atualizarInterruptor();
+    }
+
+    function criarInterruptorCabecalho() {
         if (!paginaCerta()) return;
+        const regiao = $id(CFG.cabecalhoRegiao);
+        const titulo = regiao?.querySelector('.t-Region-title');
+        if (!titulo) return;
+        instalarEstiloInterruptor();
+        if (!$id(CFG.botaoCabecalho)) {
+            const wrap = document.createElement('span');
+            wrap.id = CFG.botaoCabecalho;
+            const botao = document.createElement('button');
+            botao.className = 'rnc-switch';
+            botao.type = 'button';
+            botao.setAttribute('role', 'switch');
+            botao.innerHTML = '<span class="rnc-knob" aria-hidden="true"></span>';
+            botao.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                alternarAutomacao();
+            });
+            wrap.appendChild(botao);
+            titulo.insertAdjacentElement('afterend', wrap);
+        }
+        atualizarInterruptor();
+    }
+
+    // Alinha o botão nativo Pesquisar, o atalho de rolagem e o texto de status.
+    // Não recria nem substitui o botão original do APEX: mantém seus eventos nativos.
+    function alinharAcoesConsulta(pesquisar) {
+        const coluna = pesquisar?.parentElement;
+        if (!coluna) return;
+        if (!$id(CFG.estiloLinha)) {
+            const estilo = document.createElement('style');
+            estilo.id = CFG.estiloLinha;
+            estilo.textContent = `
+                #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha {
+                    display: flex !important;
+                    flex-flow: row nowrap !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    column-gap: 10px !important;
+                    width: 100% !important;
+                    min-width: 0 !important;
+                }
+                #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha > #${CFG.pesquisar},
+                #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha > #${CFG.botaoRolar} {
+                    flex: 0 0 auto !important;
+                    margin: 0 !important;
+                    white-space: nowrap !important;
+                    align-self: center !important;
+                }
+                #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha > #${CFG.status} {
+                    flex: 1 1 auto !important;
+                    min-width: 0 !important;
+                    margin: 0 !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    white-space: nowrap !important;
+                    align-self: center !important;
+                }
+                @media(max-width:600px) {
+                    #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha { column-gap: 6px !important; }
+                    #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha > #${CFG.botaoRolar} {
+                        padding: 8px 9px !important;
+                        font-size: 11px !important;
+                    }
+                    #${CFG.cabecalhoRegiao} .tm-notas-acoes-linha > #${CFG.status} {
+                        font-size: 10px !important;
+                    }
+                }
+            `;
+            (document.head || document.documentElement).appendChild(estilo);
+        }
+        coluna.classList.add('tm-notas-acoes-linha');
+        // Reposiciona apenas os elementos criados por este módulo.
+        const rolar = $id(CFG.botaoRolar);
+        if (rolar && rolar.previousElementSibling !== pesquisar) {
+            pesquisar.insertAdjacentElement('afterend', rolar);
+        }
+        const status = $id(CFG.status);
+        if (status && rolar && status.previousElementSibling !== rolar) {
+            rolar.insertAdjacentElement('afterend', status);
+        }
+        if (status) status.title = status.textContent || '';
+    }
+
+    function criarBotoes() {
+        if (!paginaCerta() || !estaHabilitado()) return;
         const pesquisar = encontrarPesquisar();
         if (!pesquisar) return;
-
-        // Linha única logo após o botão Pesquisar:
-        // [Pesquisar] [↓ Ir para Notas Romance] [● Automação] Texto de status
-        const ID_LINHA = 'tm-notas-linha-acoes';
-        let linhaAcoes = $id(ID_LINHA);
-        if (!linhaAcoes) {
-            linhaAcoes = document.createElement('span');
-            linhaAcoes.id = ID_LINHA;
-            Object.assign(linhaAcoes.style, {
-                display: 'inline-flex',
-                alignItems: 'center',
-                flexWrap: 'nowrap',
-                gap: '8px',
-                marginLeft: '8px',
-                verticalAlign: 'middle'
-            });
-            pesquisar.insertAdjacentElement('afterend', linhaAcoes);
-        }
 
         if (!$id(CFG.botaoRolar)) {
             const botao = document.createElement('button');
@@ -944,8 +1113,9 @@ const RomanceSegundoPlano = (function () {
             botao.textContent = '↓ Ir para Notas Romance';
             botao.className = 't-Button';
             Object.assign(botao.style, {
-                display: 'inline-block',
-                margin: '0',
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginTop: '0',
                 padding: '9px 14px',
                 background: '#2563eb',
                 color: '#fff',
@@ -963,67 +1133,23 @@ const RomanceSegundoPlano = (function () {
                     alert('A seção "Notas Romance" não foi encontrada nesta página.');
                 }
             });
-            linhaAcoes.appendChild(botao);
+            pesquisar.insertAdjacentElement('afterend', botao);
         }
 
-        if (!$id(CFG.botaoAuto)) {
-            const toggle = document.createElement('button');
-            toggle.id = CFG.botaoAuto;
-            toggle.type = 'button';
-            toggle.className = 't-Button';
-            Object.assign(toggle.style, {
-                display: 'inline-block',
-                margin: '0',
-                padding: '5px 10px',
-                border: '1px solid #cbd5e1',
-                borderRadius: '5px',
-                fontSize: '12px',
-                fontWeight: '650',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                boxShadow: 'none'
-            });
-
-            function atualizarToggle() {
-                const on = estaHabilitado();
-                toggle.textContent = on ? '● Automação: LIGADA' : '○ Automação: DESLIGADA';
-                toggle.style.background = on ? '#e9f9ed' : '#f1f5f9';
-                toggle.style.color = on ? '#166534' : '#475569';
-                toggle.setAttribute('aria-pressed', String(on));
-                toggle.title = on
-                    ? 'Ao colar um CPF válido, pesquisa e prepara a primeira nota.'
-                    : 'Clique para ativar a automação por Ctrl+V ou pelo botão Colar CPF.';
-            }
-            toggle.addEventListener('click', () => {
-                const ativar = !estaHabilitado();
-                guardarPreferencia(ativar);
-                if (!ativar) {
-                    ++tokenColagem;
-                    limparPendencia();
-                    RomanceSegundoPlano.cancelarPendentes();
-                    informar('Automação desativada. O botão manual continua funcionando.');
-                } else {
-                    informar('Automação ativada. Use Ctrl+V ou o botão Colar CPF para iniciar.');
-                }
-                atualizarToggle();
-            });
-            linhaAcoes.appendChild(toggle);
-            atualizarToggle();
-        }
-
-        if (!$id(CFG.status)) {
+        // O interruptor de automação foi transferido para a faixa de título.
+        // O botão auxiliar de rolagem e o status só existem quando está ON; ficam na mesma linha do Pesquisar.
+        $id(CFG.botaoAuto)?.remove(); // remove controle antigo, caso exista
+        if (!$id(CFG.status) && $id(CFG.botaoRolar)) {
             const linha = document.createElement('span');
             linha.id = CFG.status;
             Object.assign(linha.style, {
-                display: 'inline-block',
-                maxWidth: '420px',
-                fontSize: '12px',
-                lineHeight: '1.4',
-                color: '#475569',
-                overflowWrap: 'anywhere'
+                display: 'inline-block', fontSize: '12px',
+                lineHeight: '1.4', color: '#475569'
             });
-            linhaAcoes.appendChild(linha);
+            $id(CFG.botaoRolar).insertAdjacentElement('afterend', linha);
         }
+        alinharAcoesConsulta(pesquisar);
+
     }
 
     // A lupa verdadeira está na célula URL (Ir P/ Nota), não na coluna de número.
@@ -1325,7 +1451,9 @@ const RomanceSegundoPlano = (function () {
         }
         // V5.0 — daqui em diante tudo acontece fora da tela, sem recarregar a página.
         if (RomanceSegundoPlano.ligado()) {
-            RomanceSegundoPlano.enfileirar({ cpf, valor: campo.value, informar });
+            RomanceSegundoPlano.enfileirar({
+                cpf, valor: campo.value, informar: texto => informar(texto || textoInicial())
+            });
             return;
         }
         if (bloqueioNovaColagem && ultimoAutoCpf === cpf) return;
@@ -1376,7 +1504,7 @@ const RomanceSegundoPlano = (function () {
 
         // Pequena margem para os handlers change/blur da aplicação concluírem.
         await esperar(350);
-        if (token !== tokenColagem || somenteDigitos(campo.value) !== cpf) return;
+        if (token !== tokenColagem || !estaHabilitado() || somenteDigitos(campo.value) !== cpf) return;
 
         const pesquisar = encontrarPesquisar();
         if (!pesquisar || pesquisar.disabled) {
@@ -1419,29 +1547,47 @@ const RomanceSegundoPlano = (function () {
     });
 
     function textoInicial() {
-        if (!estaHabilitado()) return 'Automação desligada. O botão de rolagem continua disponível.';
         return RomanceSegundoPlano.ligado()
             ? 'Cole o CPF: o processo roda em segundo plano.'
             : 'Use Ctrl+V ou o botão Colar CPF: pesquisar → Notas Romance → primeira lupa.';
     }
 
+    let observerInstalado = false;
+    let retornoAgendado = false;
+
+    function ativarAutomacao() {
+        if (!paginaCerta() || !estaHabilitado()) return;
+        criarBotoes();
+        associarCampoCPF();
+        ativarDeteccaoBotaoColar();
+        ativarEntradaDiretaWhatsApp();
+        if (RomanceSegundoPlano.ligado()) limparPendencia();
+        if (lerPendencia()) {
+            if (!retornoAgendado) {
+                retornoAgendado = true;
+                setTimeout(() => {
+                    retornoAgendado = false;
+                    if (estaHabilitado()) void concluirAposPesquisa();
+                }, 550);
+            }
+        } else {
+            informar(textoInicial());
+        }
+    }
+
     function iniciar() {
         if (RomanceSegundoPlano.ehTrabalhador || !paginaCerta()) return;
+        idDaGuiaConsulta();
+        // O menu só existe se o Script Mestre conceder esta permissão.
         if (typeof GM_registerMenuCommand === 'function') {
             GM_registerMenuCommand('👻 Ligar/desligar segundo plano', () => {
                 const ligou = RomanceSegundoPlano.alternar();
                 informar(textoInicial());
                 alert(ligou
                     ? 'Segundo plano LIGADO: só aparecem a confirmação e o aviso final.'
-                    : 'Segundo plano DESLIGADO: volta a pesquisar e abrir a nota na tela, como na versão 4.5.');
+                    : 'Segundo plano DESLIGADO: volta a pesquisar e abrir a nota na tela.');
             });
         }
-        idDaGuiaConsulta();
-        criarBotoes();
-        associarCampoCPF();
-        ativarDeteccaoBotaoColar();
-        ativarEntradaDiretaWhatsApp();
-
         // Apenas a guia de origem interrompe uma eventual rolagem automática.
         window.addEventListener('storage', evento => {
             if (evento.key === RETORNO.aviso && existeRetornoAoTopoPendente()) {
@@ -1449,30 +1595,33 @@ const RomanceSegundoPlano = (function () {
                 limparPendencia();
             }
         });
+        criarInterruptorCabecalho();
+        // OFF significa que só o interruptor permanece: a página funciona normalmente.
+        if (estaHabilitado()) ativarAutomacao();
+        else desligarAutomacao();
 
-        // Observa substituições pontuais do APEX sem duplicar controles.
-        let agendado = false;
-        const observer = new MutationObserver(() => {
-            if (agendado) return;
-            if ($id(CFG.botaoRolar) && $id(CFG.botaoAuto) && $id(CFG.status) &&
-                $id(CFG.campoCPF)?.dataset.tmNotasV2Vinculado === '1') return;
-            agendado = true;
-            setTimeout(() => {
-                agendado = false;
-                criarBotoes();
-                associarCampoCPF();
-            }, 130);
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-
-        // Executa SOMENTE se houve uma colagem válida antes de um filtro do sistema.
-        // Não abre nota automaticamente ao entrar normalmente em Consulta CPF.
-        if (RomanceSegundoPlano.ligado()) limparPendencia();
-        if (lerPendencia()) {
-            // Um novo carregamento termina antes de consultar e clicar na lupa.
-            setTimeout(concluirAposPesquisa, 550);
-        } else {
-            informar(textoInicial());
+        if (!observerInstalado) {
+            observerInstalado = true;
+            let agendado = false;
+            const observer = new MutationObserver(() => {
+                if (agendado) return;
+                const faltaInterruptor = !$id(CFG.botaoCabecalho);
+                const ligado = estaHabilitado();
+                const faltaControles = ligado && (!$id(CFG.botaoRolar) || !$id(CFG.status) ||
+                    $id(CFG.campoCPF)?.dataset.tmNotasV2Vinculado !== '1');
+                if (!faltaInterruptor && !faltaControles) return;
+                agendado = true;
+                setTimeout(() => {
+                    agendado = false;
+                    if (!paginaCerta()) return;
+                    criarInterruptorCabecalho();
+                    if (estaHabilitado()) {
+                        criarBotoes();
+                        associarCampoCPF();
+                    }
+                }, 130);
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
         }
     }
 
@@ -1481,6 +1630,7 @@ const RomanceSegundoPlano = (function () {
     } else {
         iniciar();
     }
+
 })();
 
 // ======== ANTECIPAÇÃO / CÓPIA / FECHAMENTO — V3.6 + V4.0 ========
@@ -3060,3 +3210,5 @@ function iniciarVerificacaoCondicional() {
 
 // ======== SEGUNDO PLANO — início da guia de trabalho (2º modo) ========
 RomanceSegundoPlano.iniciarGuiaDeTrabalho();
+
+})();
