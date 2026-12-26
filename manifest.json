@@ -291,6 +291,17 @@
       "enabled": true
     },
     {
+      "id": "romance-enviar-notas-novas-para-notas-semanais",
+      "name": "Romance | Enviar Notas Novas para o Notas Semanais",
+      "version": "1.0.0",
+      "file": "scripts/romance-enviar-notas-novas-para-notas-semanais.js",
+      "sha256": "5bbe7ac20e5af16ccca25854d8d9738e9c90464b2b72369a62005b447753e861",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-modo-escuro",
       "name": "Romance | Modo escuro",
       "version": "1.2.1",
