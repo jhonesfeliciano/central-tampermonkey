@@ -293,9 +293,9 @@
     {
       "id": "romance-enviar-notas-novas-para-notas-semanais",
       "name": "Romance | Enviar Notas Novas para o Notas Semanais",
-      "version": "1.0.0",
+      "version": "1.1.1",
       "file": "scripts/romance-enviar-notas-novas-para-notas-semanais.js",
-      "sha256": "5bbe7ac20e5af16ccca25854d8d9738e9c90464b2b72369a62005b447753e861",
+      "sha256": "d98f63ea07439f08b4980d7fdaf4232996388eb02b33491a87337f8bf92c4b52",
       "matches": [
         "https://sistema.romancemoda.com.br/apex/*"
       ],
