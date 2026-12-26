@@ -280,6 +280,17 @@
       "enabled": true
     },
     {
+      "id": "romance-enviar-devolucao-para-o-comparador",
+      "name": "Romance | Enviar Devolução para o Comparador de Quantidades",
+      "version": "1.0.0",
+      "file": "scripts/romance-enviar-devolucao-para-o-comparador.js",
+      "sha256": "934db0386948163b775d203b26d7dea6844f6a562462138e4edad82f4a19f9aa",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-enviar-fechamento-crescimento-notas",
       "name": "Romance | Enviar para Fechamento - Crescimento de Notas",
       "version": "1.0.0",
