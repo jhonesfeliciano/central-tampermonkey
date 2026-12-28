@@ -313,6 +313,17 @@
       "enabled": true
     },
     {
+      "id": "romance-enviar-notas-para-o-controle-de-nf",
+      "name": "Romance | Enviar notas para o Controle de NF",
+      "version": "1.0.0",
+      "file": "scripts/romance-enviar-notas-para-o-controle-de-nf.js",
+      "sha256": "872f421c63d7af446abad9b62c3456bfb19bda3c29a60a9b0f672723e3ac55aa",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-modo-escuro",
       "name": "Romance | Modo escuro",
       "version": "1.2.1",
