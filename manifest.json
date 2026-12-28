@@ -315,9 +315,9 @@
     {
       "id": "romance-enviar-notas-para-o-controle-de-nf",
       "name": "Romance | Enviar notas para o Controle de NF",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "scripts/romance-enviar-notas-para-o-controle-de-nf.js",
-      "sha256": "872f421c63d7af446abad9b62c3456bfb19bda3c29a60a9b0f672723e3ac55aa",
+      "sha256": "ba0a8808fcfc00045687bf7dad4a9dc116a6cf81a7eefc9e301544cb566383e4",
       "matches": [
         "https://sistema.romancemoda.com.br/apex/*"
       ],
