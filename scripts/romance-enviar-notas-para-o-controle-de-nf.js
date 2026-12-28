@@ -1,6 +1,6 @@
 // @central-id romance-enviar-notas-para-o-controle-de-nf
 // @central-name Romance | Enviar notas para o Controle de NF
-// @central-version 1.0.0
+// @central-version 1.0.1
 // @central-match https://sistema.romancemoda.com.br/apex/*
 // @central-enabled true
 
@@ -154,8 +154,12 @@ const centralIniciar = () => (function () {
   enderecoBt.addEventListener('click', () => pedirEndereco());
 
   /* ── leitura da tabela ── */
+  // O cabeçalho fixo do APEX cria uma segunda tabela, só com os títulos, antes da verdadeira: vale a que tem linhas de notas.
   const regiao = () => document.getElementById(REGIAO) || document.querySelector('.a-IRR-table')?.closest('.t-Region') || null;
-  const tabelaAtual = () => regiao()?.querySelector('table.a-IRR-table') || null;
+  const tabelaAtual = () => {
+    const l = [...(regiao()?.querySelectorAll('table.a-IRR-table') || [])];
+    return l.find(t => t.querySelector('td[headers~="DOCUMENTO"]')) || l.find(t => t.querySelector('td')) || l[0] || null;
+  };
   const temMaisPaginas = r => [...r.querySelectorAll('.a-IRR-pagination-item:not(.is-disabled)')].some(i => i.querySelector('button:not([disabled]),a'));
   const carregando = r => [...document.querySelectorAll('.u-Processing')].some(e => e.getClientRects().length) || !!r.querySelector('[aria-busy="true"]');
 
