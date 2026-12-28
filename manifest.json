@@ -324,6 +324,17 @@
       "enabled": true
     },
     {
+      "id": "romance-guardar-liberacoes-de-sync",
+      "name": "Romance | Guardar Liberações de Sync",
+      "version": "1.0.0",
+      "file": "scripts/romance-guardar-liberacoes-de-sync.js",
+      "sha256": "fadeaea9fdcacac6791b6bb554bf49b671e2e546e452852ab68f98f2d7884370",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-modo-escuro",
       "name": "Romance | Modo escuro",
       "version": "1.2.1",
