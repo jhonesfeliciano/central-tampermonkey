@@ -260,9 +260,9 @@
     {
       "id": "romance-ir-notas-cpf-automatico",
       "name": "Romance | Ir para Notas + CPF Automático",
-      "version": "5.1.0",
+      "version": "5.2.0",
       "file": "scripts/romance-copiar-cliente-codigo-antecipacao.js",
-      "sha256": "f14837147ffc58524eec531e5147803b82490107cac39872a6be4077e55b3640",
+      "sha256": "94da3877da867ed4f27eca2666e0111308eefa85aa38a71ad22090a3d264cefb",
       "matches": [
         "https://sistema.romancemoda.com.br/apex/*"
       ],
