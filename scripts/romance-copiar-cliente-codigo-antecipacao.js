@@ -1,12 +1,14 @@
 // @central-id romance-ir-notas-cpf-automatico
 // @central-name Romance | Ir para Notas + CPF Automático
-// @central-version 5.1.0
+// @central-version 5.2.0
 // @central-match https://sistema.romancemoda.com.br/apex/*
 // @central-enabled true
 
 // Módulo preparado para Central GitHub (Script Mestre V1.8).
 // V5.1: reúne Consulta CPF + Notas + Antecipação e faz tudo em segundo plano.
 // Na Consulta Doc. aparecem só a pergunta Sim/Não e o aviso de concluído.
+// V5.2: aceita pedidos do script "Romance | Antecipação pelo WhatsApp". Só nesses pedidos
+// a confirmação é automática; ao colar o CPF na Consulta Doc. a pergunta Sim/Não continua.
 // Substitui a V2.3 deste mesmo módulo (mesmo central-id): não use as duas juntas.
 // ON: ao colar o CPF, valida, pesquisa, lê a nota, pergunta, antecipa e copia.
 // OFF: deixa apenas o interruptor e a página normal do Oracle APEX.
@@ -37,7 +39,30 @@ const RomanceSegundoPlano = (function () {
     const fila = [];
     let atual = null;
 
-    const esperar = ms => new Promise(r => setTimeout(r, ms));
+    // V5.2 — Com a guia escondida há mais de 5 minutos, o navegador segura os setTimeout
+    // seguidos por até 1 minuto cada. Um Worker não sofre isso; vale quem terminar primeiro.
+    let relogio;
+    const esperas = new Map();
+    let numeroEspera = 0;
+    function relogioDeFundo() {
+        if (relogio !== undefined) return relogio;
+        relogio = null;
+        try {
+            const url = URL.createObjectURL(new Blob(
+                ['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'], { type: 'text/javascript' }));
+            relogio = new Worker(url);
+            relogio.onmessage = e => esperas.get(e.data)?.();
+            relogio.onerror = () => { relogio = null; }; // proibido pelo site: fica só o setTimeout
+        } catch (_erro) { relogio = null; }
+        return relogio;
+    }
+    const esperar = ms => new Promise(resolver => {
+        const n = ++numeroEspera;
+        const fim = () => { esperas.delete(n); resolver(); };
+        esperas.set(n, fim);
+        setTimeout(fim, ms);
+        relogioDeFundo()?.postMessage([n, ms]);
+    });
     const digitos = v => String(v || '').replace(/\D/g, '');
     const textoLimpo = v => String(v || '').replace(/\s+/g, ' ').trim();
 
@@ -78,7 +103,7 @@ const RomanceSegundoPlano = (function () {
         try {
             win.alert = mensagem => { canal.evento('aviso', textoLimpo(mensagem)); };
             // Página sem renderização não executa animações; mantém esses retornos vivos.
-            if (ehQuadroInvisivel(win)) {
+            if (ehQuadroInvisivel(win) || ehGuia) {
                 win.requestAnimationFrame = retorno => win.setTimeout(() => retorno(win.performance.now()), 16);
                 win.cancelAnimationFrame = id => win.clearTimeout(id);
             }
@@ -201,7 +226,9 @@ const RomanceSegundoPlano = (function () {
         if (!acaoDisponivel()) throw new Falha('A ação "Adiantar Cobrança da Nota" não está disponível nesta nota.');
 
         // Nada é antecipado sem a sua resposta "Sim" na Consulta Doc.
-        const resposta = await canal.perguntar({ idNota: job.idNota, nome: pecas.obterNomeCliente(doc) });
+        const resposta = await canal.perguntar({
+            idNota: job.idNota, nome: pecas.obterNomeCliente(doc), codigo: pecas.obterCodigo(doc)
+        });
         if (!vivo()) return;
         if (!resposta || !resposta.aceitou) { canal.fim('recusada'); return; }
 
@@ -294,13 +321,58 @@ const RomanceSegundoPlano = (function () {
         return new URL(`f?p=${app}:280:${sessao}`, location.href).href;
     }
 
+    // V5.2 — Notas mandadas antecipar neste navegador nas últimas 24 h. Um pedido do WhatsApp
+    // não tem ninguém olhando: se a nota está aqui, ele nunca antecipa de novo, só devolve
+    // o código que já está na nota. Ao colar o CPF à mão nada muda: a pergunta decide.
+    const CHAVE_ANTECIPADAS = 'tm_romance_antecipadas_v1';
+    function lerAntecipadas() {
+        try {
+            const lista = JSON.parse(localStorage.getItem(CHAVE_ANTECIPADAS) || '{}');
+            return Object.fromEntries(Object.entries(lista).filter(([, n]) => Date.now() - n.em < 24 * 3600 * 1000));
+        } catch (_erro) { return {}; }
+    }
+    function anotarAntecipada(idNota, registro) {
+        try {
+            const lista = lerAntecipadas();
+            if (registro) lista[idNota] = registro; else delete lista[idNota];
+            localStorage.setItem(CHAVE_ANTECIPADAS, JSON.stringify(lista));
+        } catch (_erro) { /* ok */ }
+    }
+
+    // As guias da Consulta Doc. também dividem a sessão: um pedido do WhatsApp em uma não pode
+    // trocar o CPF que outra está pesquisando. À mão, espera no máximo 1 minuto e segue.
+    async function comSessaoLivre(trab, acao) {
+        if (!navigator.locks?.request) return acao();
+        const desistir = new AbortController();
+        let pegou = false;
+        trab.cancelar = () => { trab.cancelado = true; desistir.abort(); };
+        trab.zap?.etapa('fila');
+        const demora = setTimeout(() => trab.informar('Esperando outra guia da Consulta Doc. terminar...'), 500);
+        if (!trab.zap) void esperar(60000).then(() => desistir.abort());
+        try {
+            return await navigator.locks.request('tm-romance-sessao-apex', { signal: desistir.signal }, () => {
+                pegou = true;
+                clearTimeout(demora);
+                if (trab.cancelado) throw new Falha('Cancelado.', 'cancelado');
+                return acao();
+            });
+        } catch (erro) {
+            if (pegou) throw erro;
+            if (trab.cancelado) throw new Falha('Cancelado.', 'cancelado');
+            return acao();
+        } finally { clearTimeout(demora); }
+    }
+
     // Uma consulta por vez: as páginas dividem a mesma sessão do APEX.
-    function enfileirar({ cpf, valor, informar }) {
-        if ((atual && atual.cpf === cpf) || fila.some(t => t.cpf === cpf)) {
+    // zap (V5.2): pedido vindo do WhatsApp, com etapa(), autorizar() e fim().
+    function enfileirar({ cpf, valor, informar, zap = null }) {
+        if (zap ? [atual, ...fila].some(t => t?.zap?.id === zap.id)
+            : [atual, ...fila].some(t => t && !t.zap && t.cpf === cpf)) {
             informar('Este CPF já está em processamento.');
             return;
         }
-        fila.push({ cpf, valor, informar, confirmado: false });
+        fila.push({ cpf, valor, informar, confirmado: false, zap });
+        if (atual) zap?.etapa('fila');
         if (atual) informar(`Em segundo plano: ${fila.length} CPF(s) aguardando na fila.`);
         else void girarFila();
     }
@@ -308,18 +380,21 @@ const RomanceSegundoPlano = (function () {
     async function girarFila() {
         if (atual || !fila.length) return;
         const trab = atual = fila.shift();
-        trab.informar('Processando em segundo plano...');
+        trab.informar(trab.zap ? 'Processando pedido do WhatsApp em segundo plano...' : 'Processando em segundo plano...');
         try {
-            try {
-                await executar(trab, semQuadro() ? abrirGuia : abrirQuadro);
-            } catch (erro) {
-                if (!(erro instanceof Falha) || erro.tipo !== 'bloqueado') throw erro;
-                semQuadro(true);
-                console.info('[Romance Segundo Plano] Quadro não permitido; usando guia em segundo plano.');
-                await executar(trab, abrirGuia);
-            }
+            await comSessaoLivre(trab, async () => {
+                try {
+                    await executar(trab, semQuadro() ? abrirGuia : abrirQuadro);
+                } catch (erro) {
+                    if (!(erro instanceof Falha) || erro.tipo !== 'bloqueado') throw erro;
+                    semQuadro(true);
+                    console.info('[Romance Segundo Plano] Quadro não permitido; usando guia em segundo plano.');
+                    await executar(trab, abrirGuia);
+                }
+            });
         } catch (erro) {
             if (erro.tipo !== 'cancelado') avisarFalha(trab, erro);
+            else trab.zap?.fim({ ok: false, motivo: 'A chave da Consulta Doc. foi desligada.' });
         } finally {
             pecas.limparPendencia();
             trab.informar('');
@@ -363,7 +438,11 @@ const RomanceSegundoPlano = (function () {
             const canal = {
                 ativo: () => ativo,
                 salvar() { /* no quadro, o job vive na memória desta página */ },
-                falhar: erro => encerrar(rejeitar, erro),
+                falhar(erro) {
+                    // A nota mudou antes do clique: nada foi antecipado, então a anotação sai.
+                    if (ativo && erro.tipo === 'naoExecutada') anotarAntecipada(trab.idNota, trab.antes);
+                    encerrar(rejeitar, erro);
+                },
                 evento(tipo, dados) {
                     if (!ativo) return;
                     if (tipo === 'aviso') {
@@ -372,6 +451,7 @@ const RomanceSegundoPlano = (function () {
                         return;
                     }
                     if (!pergunta || trab.confirmado) renovar();
+                    if (tipo === 'etapa') trab.zap?.etapa(dados);
                     if (tipo === 'pesquisando') {
                         consultaEm = Date.now();
                         // A Ponte WhatsApp se vincula a esta marca.
@@ -385,12 +465,29 @@ const RomanceSegundoPlano = (function () {
                 },
                 perguntar(dados) {
                     clearTimeout(vigia); // sem limite de tempo para você responder
-                    pergunta = pergunta || pecas.solicitarConfirmacaoAntecipacao(dados.idNota, {
-                        segundoPlano: true, nome: dados.nome
-                    }).then(aceitou => {
+                    // Pedido do WhatsApp: a chave ligada lá é a confirmação. Mesmo assim, o
+                    // script do WhatsApp precisa responder que o pedido ainda vale.
+                    pergunta = pergunta || (trab.zap ? trab.zap.autorizar(dados)
+                        : pecas.solicitarConfirmacaoAntecipacao(dados.idNota, {
+                            segundoPlano: true, nome: dados.nome
+                        })).then(aceitou => {
                         if (!ativo) return { aceitou: false };
                         if (aceitou) {
                             trab.confirmado = true;
+                            const antes = lerAntecipadas()[dados.idNota];
+                            if (trab.zap && antes) {
+                                // Código igual ao de antes de um pedido que não terminou: pode ser velho.
+                                if (dados.nome && dados.codigo && (antes.ok || dados.codigo !== antes.codigo)) {
+                                    trab.repetida = true;
+                                    anotarAntecipada(dados.idNota, { ...antes, codigo: dados.codigo, ok: true });
+                                    void canal.concluir(dados);
+                                } else {
+                                    canal.falhar(new Falha('Esta nota já foi mandada antecipar neste navegador e o código novo não apareceu.'));
+                                }
+                                return { aceitou: false };
+                            }
+                            trab.antes = antes || null;
+                            anotarAntecipada(dados.idNota, { em: Date.now(), codigo: dados.codigo || '', ok: false });
                             window.addEventListener('beforeunload', segurarSaida);
                         }
                         renovar();
@@ -401,6 +498,7 @@ const RomanceSegundoPlano = (function () {
                 async concluir(dados) {
                     if (!ativo) return;
                     clearTimeout(vigia);
+                    if (!trab.repetida) anotarAntecipada(trab.idNota, { em: Date.now(), codigo: dados.codigo, ok: true });
                     await avisarConclusao(trab, dados);
                     encerrar(resolver);
                 },
@@ -556,10 +654,12 @@ const RomanceSegundoPlano = (function () {
     }
 
     // ======== AVISOS NA CONSULTA DOC. ========
-    function notificar({ cor, icone, titulo, linhas = [], botoes = [], segundos }) {
-        document.getElementById('tm-romance-bg-aviso')?.remove();
+    // zap (V5.2): os avisos do WhatsApp usam outra caixa, embaixo, e não apagam um aviso seu.
+    function notificar({ cor, icone, titulo, linhas = [], botoes = [], segundos, zap = false }) {
+        const idCaixa = zap ? 'tm-romance-bg-aviso-zap' : 'tm-romance-bg-aviso';
+        document.getElementById(idCaixa)?.remove();
         const caixa = document.createElement('div');
-        caixa.id = 'tm-romance-bg-aviso';
+        caixa.id = idCaixa;
         caixa.setAttribute('role', 'status');
         Object.assign(caixa.style, {
             position: 'fixed', top: '22px', left: '50%', transform: 'translateX(-50%)',
@@ -568,6 +668,7 @@ const RomanceSegundoPlano = (function () {
             border: `2px solid ${cor}`, borderRadius: '14px',
             boxShadow: '0 10px 32px rgba(0,0,0,.28)', font: '14px/1.45 Segoe UI, Arial, sans-serif'
         });
+        if (zap) Object.assign(caixa.style, { top: 'auto', bottom: '22px' });
         const topo = document.createElement('div');
         Object.assign(topo.style, { display: 'flex', alignItems: 'center', gap: '10px' });
         const bola = document.createElement('span');
@@ -634,6 +735,20 @@ const RomanceSegundoPlano = (function () {
 
     async function avisarConclusao(trab, { nome, codigo }) {
         const texto = nome + '\n' + 'Cod Para Liberação Tablet ' + codigo;
+        if (trab.zap) {
+            // Não usa a sua área de transferência: você pode estar com outra coisa copiada.
+            trab.zap.fim({ ok: true, nome, codigo, texto, idNota: trab.idNota });
+            notificar({
+                zap: true, cor: '#16a34a', icone: '✓', titulo: 'Pedido do WhatsApp: código gerado.',
+                linhas: [`Cliente: ${nome}`, `Código: ${codigo}`, 'A resposta segue para a conversa que pediu.'],
+                botoes: [['Copiar', async b => {
+                    try { await pecas.copiarTexto(texto); b.textContent = '✔ Copiado!'; }
+                    catch (_erro) { b.textContent = 'Não foi possível copiar'; }
+                }]],
+                segundos: 12
+            });
+            return;
+        }
         let copiou = true;
         try { await pecas.copiarTexto(texto); } catch (_erro) { copiou = false; }
         notificar({
@@ -650,16 +765,24 @@ const RomanceSegundoPlano = (function () {
     }
 
     function avisarInapta(trab, dados) {
+        trab.zap?.fim({
+            ok: false, idNota: trab.idNota,
+            motivo: `A nota ${trab.idNota} não pode ser antecipada. Situação: ${dados.situacao}. Distribuidor Atende.: ${dados.representante}.`
+        });
         notificar({
-            cor: '#d97706', icone: '!', titulo: `Nota ${trab.idNota} não pode ser automatizada.`,
+            zap: !!trab.zap, cor: '#d97706', icone: '!', titulo: `Nota ${trab.idNota} não pode ser automatizada.`,
             linhas: [`Situação: ${dados.situacao}`, `Distribuidor Atende.: ${dados.representante}`],
             botoes: botaoAbrirNota(trab), segundos: 20
         });
     }
 
     function avisarRecusa(trab) {
+        trab.zap?.fim({
+            ok: false, idNota: trab.idNota,
+            motivo: 'O pedido foi cancelado antes de antecipar. Nada foi alterado na nota.'
+        });
         notificar({
-            cor: '#64748b', icone: '–', titulo: `Nota ${trab.idNota} mantida. Nada foi antecipado.`,
+            zap: !!trab.zap, cor: '#64748b', icone: '–', titulo: `Nota ${trab.idNota} mantida. Nada foi antecipado.`,
             botoes: botaoAbrirNota(trab), segundos: 6
         });
     }
@@ -667,13 +790,20 @@ const RomanceSegundoPlano = (function () {
     function avisarFalha(trab, erro) {
         console.warn('[Romance Segundo Plano]', erro);
         const conhecida = erro instanceof Falha;
+        trab.zap?.fim({
+            ok: false, idNota: trab.idNota,
+            motivo: (conhecida ? erro.message : 'Ocorreu um erro inesperado.') +
+                (trab.aviso ? ` Mensagem do sistema: ${trab.aviso}` : ''),
+            conferir: trab.confirmado && erro.tipo !== 'naoExecutada'
+        });
         notificar({
-            cor: '#dc2626', icone: '!', titulo: 'O processo não foi concluído.',
+            zap: !!trab.zap, cor: '#dc2626', icone: '!', titulo: 'O processo não foi concluído.',
             linhas: [
                 conhecida ? erro.message : 'Ocorreu um erro inesperado.',
                 trab.aviso && `Mensagem do sistema: ${trab.aviso}`,
+                trab.zap && 'Este pedido veio do WhatsApp.',
                 trab.confirmado && erro.tipo !== 'naoExecutada' &&
-                    'Você já tinha confirmado: confira a nota antes de tentar de novo, a antecipação pode ter sido feita.'
+                    (trab.zap ? 'A antecipação já tinha sido pedida: ' : 'Você já tinha confirmado: ') + 'confira a nota antes de tentar de novo, a antecipação pode ter sido feita.'
             ],
             botoes: botaoAbrirNota(trab), segundos: trab.confirmado ? 120 : 20
         });
@@ -682,6 +812,7 @@ const RomanceSegundoPlano = (function () {
     return {
         ehTrabalhador: ehQuadro || ehGuia,
         ligado,
+        esperar,
         alternar() {
             try { localStorage.setItem(CHAVE_PREF, ligado() ? 'off' : 'on'); } catch (_erro) { /* ok */ }
             return ligado();
@@ -689,6 +820,7 @@ const RomanceSegundoPlano = (function () {
         registrar: funcoes => Object.assign(pecas, funcoes),
         enfileirar,
         cancelarPendentes() {
+            for (const t of fila) t.zap?.fim({ ok: false, motivo: 'A chave da Consulta Doc. foi desligada.' });
             fila.length = 0;
             atual?.cancelar?.();
         },
@@ -1014,6 +1146,7 @@ const RomanceSegundoPlano = (function () {
             desligarAutomacao();
         }
         atualizarInterruptor();
+        informarEstadoPonte();
     }
 
     function criarInterruptorCabecalho() {
@@ -1366,6 +1499,55 @@ const RomanceSegundoPlano = (function () {
         });
     }
 
+    // V5.2 — PEDIDOS DO WHATSAPP: conversa com o script "Romance | Antecipação pelo
+    // WhatsApp", que também roda nesta página. Usa mensagens da própria janela, aceitas
+    // só deste mesmo endereço. Não toca no campo CPF que você estiver usando.
+    const PONTE = 'tm-romance-zap-v6';
+    const autorizacoes = new Map();
+    const falarComPonte = dados => window.postMessage({ canal: PONTE, de: 'romance', ...dados }, location.origin);
+    const informarEstadoPonte = () => falarComPonte({ tipo: 'estado', ligado: estaHabilitado(), versao: '5.2.0' });
+
+    function ativarPedidosWhatsApp() {
+        window.addEventListener('message', evento => {
+            const m = evento.data;
+            if (evento.origin !== location.origin || !m || m.canal !== PONTE || m.de !== 'ponte') return;
+            if (m.tipo === 'ola') { informarEstadoPonte(); return; }
+            if (m.tipo === 'resposta') { autorizacoes.get(m.id)?.(m.pode === true); return; }
+            if (m.tipo !== 'pedido' || typeof m.id !== 'string' || !m.id) return;
+
+            const { id } = m;
+            const cpf = somenteDigitos(m.cpf);
+            let encerrado = false;
+            const zap = {
+                id,
+                etapa: etapa => { if (!encerrado) falarComPonte({ tipo: 'etapa', id, etapa }); },
+                // Sem resposta em 10 s (script do WhatsApp parado ou pedido cancelado): não antecipa.
+                async autorizar({ idNota, nome }) {
+                    const resposta = new Promise(resolver => autorizacoes.set(id, resolver));
+                    falarComPonte({ tipo: 'autorizar', id, idNota, nome });
+                    const pode = await Promise.race([
+                        resposta, RomanceSegundoPlano.esperar(10000).then(() => false)
+                    ]);
+                    autorizacoes.delete(id);
+                    return pode && estaHabilitado(); // a chave pode ter sido desligada em outra guia
+                },
+                fim(dados) {
+                    if (encerrado) return;
+                    encerrado = true;
+                    falarComPonte({ tipo: 'fim', id, ...dados });
+                }
+            };
+            if (!estaHabilitado()) zap.fim({ ok: false, motivo: 'A chave da Consulta Doc. está desligada.' });
+            else if (!cpfPassaDigitosVerificadores(cpf)) zap.fim({ ok: false, motivo: 'CPF inválido.' });
+            else {
+                RomanceSegundoPlano.enfileirar({
+                    cpf, valor: cpf, zap, informar: texto => informar(texto || textoInicial())
+                });
+            }
+        });
+        informarEstadoPonte();
+    }
+
     // INTEGRAÇÃO COM OUTRO USERSCRIPT: "Romance - Botão Colar CPF".
     // O botão #tm-btn-colar-cpf pode usar navigator.clipboard.readText() e apenas
     // atribuir campo.value, SEM disparar eventos nativos "paste" ou "input".
@@ -1590,6 +1772,7 @@ const RomanceSegundoPlano = (function () {
         }
         // Apenas a guia de origem interrompe uma eventual rolagem automática.
         window.addEventListener('storage', evento => {
+            if (evento.key === CFG.preferencia) informarEstadoPonte(); // chave mudada em outra guia
             if (evento.key === RETORNO.aviso && existeRetornoAoTopoPendente()) {
                 ++tokenColagem;
                 limparPendencia();
@@ -1599,6 +1782,7 @@ const RomanceSegundoPlano = (function () {
         // OFF significa que só o interruptor permanece: a página funciona normalmente.
         if (estaHabilitado()) ativarAutomacao();
         else desligarAutomacao();
+        ativarPedidosWhatsApp();
 
         if (!observerInstalado) {
             observerInstalado = true;
