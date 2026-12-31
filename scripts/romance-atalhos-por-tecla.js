@@ -1,511 +1,1131 @@
-<!DOCTYPE html>
-<html class="no-js  page-60 app-F100020002000" lang="pt-br" >
-<head>
-  <meta http-equiv="x-ua-compatible" content="IE=edge" />
-  <meta charset="utf-8">
-  <title>Mapa do Sistema</title>
-  <link rel="stylesheet" href="/i/libraries/oraclejet/20.1.4/css/libs/oj/20.1.4/redwood/oj-redwood-notag-min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/app_ui/css/Core.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/app_ui/css/Theme-Standard.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/libraries/apex-utility-css/26.2.5/util-base.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/app_ui/css/WebComponents.min.css?v=26.2.0" type="text/css" />
+// @central-id romance-atalhos-por-tecla
+// @central-name Romance | Atalhos por Tecla
+// @central-version 1.0.0
+// @central-match https://sistema.romancemoda.com.br/*
+// @central-match http://sistema.romancemoda.com.br/*
+// @central-enabled true
 
-  <link rel="stylesheet" href="/i/libraries/font-apex/2.5.1/css/font-apex.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/themes/theme_42/24.2/css/Core.min.css?v=26.2.0" type="text/css" />
+// Descrição: Mapeia os botões de qualquer página do Sistema Romance e deixa vincular uma tecla a cada um. As teclas só funcionam quando o cursor não está em um campo de digitação.
+// Origem: romance-atalhos-por-tecla
+// Módulo da Central: não instale este arquivo direto no Tampermonkey.
 
-  
-  <link rel="stylesheet" href="/i/libraries/oracle-fonts/oraclesans-apex.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/themes/theme_42/24.2/css/Redwood.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="/i/themes/theme_42/24.2/css/Redwood-Theme.min.css?v=26.2.0" type="text/css" />
-
-  <link rel="stylesheet" href="/i/pkgapp_ui/css/5.0.min.css?v=26.2.0" type="text/css" />
-<link rel="stylesheet" href="r/romance/2001/files/static/v2461359183148/assistente-ia.min.css" type="text/css" />
-<link rel="stylesheet" href="r/romance/2001/files/static/v2461359183148/global.min.css" type="text/css" />
-
-  
-  <link rel="apple-touch-icon" href="r/romance/2001/files/static/v2461359183148/icons/app-icon-192.png" /><link rel="icon" href="r/romance/2001/files/static/v2461359183148/icons/app-icon-32.png" />
-  
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-version" content="release&#x20;1.0" />
-  <meta name="app-tenant-id" content="" />
-  <meta name="app-alias" content="F100020002000" />
-  <meta name="app-page-alias" content="" />
-</head>
-<body class="t-PageBody t-PageBody--hideLeft t-PageBody--hideActions no-anim t-PageTemplate--standard   apex-side-nav apex-icons-fontapex apex-theme-redwood-light"   id="t_PageBody">
-<a href="#main" id="t_Body_skipToContent">Ir para Conte&#xFA;do Principal</a>
-<form role="none" action="wwv_flow.accept?p_context=2001:60:7307751980969" method="post" name="wwv_flow" id="wwvFlowForm" data-oj-binding-provider="none" novalidate >
-<input type="hidden" name="p_flow_id" value="2001" id="pFlowId" /><input type="hidden" name="p_flow_step_id" value="60" id="pFlowStepId" /><input type="hidden" name="p_instance" value="7307751980969" id="pInstance" /><input type="hidden" name="p_page_submission_id" value="Mzc5MzE5NzUyOTA4OTI5MDk2NDU1MTY0NjAyMDQwNjQ0ODgxODE&#x2F;L3fqYESobJFqNvtbabWpAMnDOn4d80mgwpHsyGZIOI9JOkWLxkEGrWBHMYSXOs0rkN6YuvwWIqLZ7YoxB7QYTg" id="pPageSubmissionId" /><input type="hidden" name="p_request" value="" id="pRequest" /><input type="hidden" name="p_reload_on_submit" value="A" id="pReloadOnSubmit" /><input type="hidden" value="2001&#x3A;60&#x3A;7307751980969" id="pContext" /><input type="hidden" value="37931975290892909645516460204064488181" id="pSalt" />
-<header class="t-Header" id="t_Header" role="banner">
-  
-  <div class="t-Header-branding">
-    <div class="t-Header-controls">
-      <button class="t-Button t-Button--icon t-Button--header t-Button--headerTree" aria-label="Navega&#xE7;&#xE3;o Principal" title="Navega&#xE7;&#xE3;o Principal" id="t_Button_navControl" type="button"><span class="t-Header-controlsIcon" aria-hidden="true"></span></button>
-    </div>
-    <div class="t-Header-logo">
-      <a href="f?p=2001:1:7307751980969:::::" class="t-Header-logo-link"><img src="r&#x2F;romance&#x2F;2001&#x2F;files&#x2F;static&#x2F;v2461359183148&#x2F;logo_optimus.png" alt="Home" class="apex-logo-img" /></a>
-      
-    </div>
-    <div class="t-Header-navBar">
-      <div class="t-Header-navBar--start"></div>
-      <div class="t-Header-navBar--center"><ul class="t-NavigationBar t-NavigationBar--classic" data-mode="classic">
-  <li class="t-NavigationBar-item">
-    <span class="t-Button t-Button--icon t-Button--noUI t-Button--header t-Button--navBar t-Button--headerUser">
-      <span class="t-Icon a-Icon icon-user"></span>
-      <span class="t-Button-label">JHONESS</span>
-    </span>
-  </li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="&#x23;action&#x24;a-dialog-open&#x3F;url&#x3D;f&#x25;3Fp&#x25;3D2001&#x25;3A85&#x25;3A7307751980969&#x25;3A&#x25;3A&#x25;3ARP&#x25;3AP85_IDCHAMADO&#x25;3A&#x25;26cs&#x25;3D3dZ2ow6cssozL_lXlHd9LrV_-uniOPkKyFB2I6gIUhhfRghcg-Ou9mZppeFrsAMl3yhcfCRGDHaTN_b2m564r0Q&#x25;26p_dialog_cs&#x25;3DJi3nGIHEwsQ72nsH5kRJ5h7eMAfdm75QRoakTK4TJlCf-_xzvBumVNr84mb1fx1ZZY0zHDXd-e7S5aZHy2wZwg&#x26;appId&#x3D;2001&#x26;pageId&#x3D;85&#x26;tmpl&#x3D;drawer&#x26;title&#x3D;Novo&#x25;20Ticket&#x26;h&#x3D;auto&#x26;w&#x3D;720&#x26;mxw&#x3D;960&#x26;isModal&#x3D;false&#x26;dlgCls&#x3D;&#x26;pageCls&#x3D;&#x25;20js-dialog-class-t-Drawer--pullOutStart&#x25;20js-dialog-class-t-Drawer--md&#x26;trgEl&#x3D;this">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Novo Ticket</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="voi&#x28;0&#x29;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label"></span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="f&#x3F;p&#x3D;2001&#x3A;280&#x3A;7307751980969&#x3A;&#x3A;&#x3A;RP&#x3A;&#x3A;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Consulta Doc.</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="f&#x3F;p&#x3D;2001&#x3A;60&#x3A;7307751980969&#x3A;&#x3A;&#x3A;&#x3A;&#x3A;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Mapa do Sistema</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="&#x23;action&#x24;a-dialog-open&#x3F;url&#x3D;f&#x25;3Fp&#x25;3D2001&#x25;3A284&#x25;3A7307751980969&#x25;3A&#x25;3A&#x25;3A&#x25;3AP284_IDIMP&#x25;3A&#x25;26cs&#x25;3D3PWStnCs7Igbx8S0ri2NsMKyCnmMDktTnzbKz-nZs728lZPiLYf9qtSnHqQeqr4MRrTR4ev2mY2Loa5zejul80A&#x25;26p_dialog_cs&#x25;3DrFUS0v3787qGi-5C06lEJjyn1Pw1IbjLMt5SPlIzQLemv3TZ4lQGQfFMA4Le05q-dNLv6XJICmGps0sLsuBtIg&#x26;appId&#x3D;2001&#x26;pageId&#x3D;284&#x26;tmpl&#x3D;modal-dialog&#x26;title&#x3D;Iniciar&#x25;20Sync&#x26;h&#x3D;70&#x25;25&#x26;w&#x3D;60&#x25;25&#x26;mxw&#x3D;960&#x26;isModal&#x3D;false&#x26;dlgCls&#x3D;&#x26;pageCls&#x3D;&#x26;trgEl&#x3D;this">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Iniciar Sync</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="&#x23;action&#x24;a-dialog-open&#x3F;url&#x3D;f&#x25;3Fp&#x25;3D2001&#x25;3A286&#x25;3A7307751980969&#x25;3A&#x25;3A&#x25;3ARP&#x25;3AP286_CODIGO&#x25;2CP286_IDREPRESENTANTE&#x25;2CP286_RESULTADO&#x25;3A&#x25;2C&#x25;2C&#x25;26p_dialog_cs&#x25;3D4XijzFwqvw6OwyeFA4F3lZn86SOdWEhYWDibJ3vnft2Zlsomgcybj9BELbkdYZEjoe3w9ZuaYc949wewwXy9Jg&#x26;appId&#x3D;2001&#x26;pageId&#x3D;286&#x26;tmpl&#x3D;modal-dialog&#x26;title&#x3D;Gerar&#x25;20C&#x25;C3&#x25;B3digo&#x25;20de&#x25;20Libera&#x25;C3&#x25;A7&#x25;C3&#x25;A3o&#x26;h&#x3D;50&#x25;25&#x26;w&#x3D;50&#x25;25&#x26;mxw&#x3D;960&#x26;isModal&#x3D;false&#x26;dlgCls&#x3D;&#x26;pageCls&#x3D;&#x26;trgEl&#x3D;this">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Gerar Código</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="javascript&#x3A;&#x20;fnc_imprimelistapreco&#x28;&#x29;&#x3B;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Lista de Preços</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="void&#x28;0&#x29;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">52/2026</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="&#x23;action&#x24;a-dialog-open&#x3F;url&#x3D;f&#x25;3Fp&#x25;3D2001&#x25;3A508&#x25;3A7307751980969&#x25;26p_dialog_cs&#x25;3DfZG8HiricUgyvbVLLJVLbNa7VVRo0RbCfH2z5bCgxwUzPKVWvIDTjtSHBxwSPJARFUNUlJWAICC4Ir4fZW9SZg&#x26;appId&#x3D;2001&#x26;pageId&#x3D;508&#x26;tmpl&#x3D;modal-dialog&#x26;title&#x3D;Lista&#x25;20de&#x25;20Tablets&#x25;20por&#x25;20Distribuidor&#x26;h&#x3D;80&#x25;25&#x26;w&#x3D;80&#x25;25&#x26;mxw&#x3D;960&#x26;isModal&#x3D;true&#x26;dlgCls&#x3D;&#x26;pageCls&#x3D;&#x26;trgEl&#x3D;this">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Ver Tablets</span>
-  </a>
-</li><li class="t-NavigationBar-item">
-  <a class="t-Button t-Button--icon t-Button--header" href="f&#x3F;p&#x3D;2001&#x3A;308&#x3A;7307751980969&#x3A;&#x3A;&#x3A;&#x3A;&#x3A;">
-    <span class="t-Icon "></span>
-    <span class="t-Button-label">Logout</span>
-  </a>
-</li>
-</ul></div>
-      <div class="t-Header-navBar--end"></div>
-    </div>
-  </div>
-  <div class="t-Header-nav"></div>
-</header>
-<div class="t-Body">
-  <div class="t-Body-nav" id="t_Body_nav" role="navigation" aria-label="Aplicativo">
-  <div class="a-TreeView t-TreeNav js-defaultCollapsed js-addActions js-defaultCollapsed js-navCollapsed--default t-TreeNav--styleA" id="t_TreeNav" data-id="60_tree" aria-label="Navega&#xE7;&#xE3;o Principal">
-    <ul>
-<li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-book" data-shortcut="">
-  <a href="f?p=2001:32:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Cadastros</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-book"></span>
-      <span class="a-TreeView-label">Cadastros</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-align-justify" data-shortcut=""><a href="f?p=2001:281:7307751980969:::::" title="" target="" data-otel-label="">Hor&#xE1;rios de Acesso</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-child" data-shortcut=""><a href="f?p=2001:7:7307751980969:::::" title="" target="" data-otel-label="">Pessoas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-book" data-shortcut=""><a href="f?p=2001:18:7307751980969:::::" title="" target="" data-otel-label="">Regi&#xF5;es de Venda</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-th-list" data-shortcut=""><a href="f?p=2001:184:7307751980969:::::" title="" target="" data-otel-label="">Produtos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-table" data-shortcut=""><a href="f?p=2001:292:7307751980969:::::" title="" target="" data-otel-label="">Atualiza&#xE7;&#xE3;o de Cadastro</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-users" data-shortcut=""><a href="f?p=2001:557:7307751980969:::::" title="" target="" data-otel-label="">Gest&#xE3;o da Conven&#xE7;&#xE3;o</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-laptop" data-shortcut="">
-  <a href="f?p=2001:39:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Movimenta&#xE7;&#xE3;o</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-laptop"></span>
-      <span class="a-TreeView-label">Movimenta&#xE7;&#xE3;o</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-clipboard" data-shortcut=""><a href="f?p=2001:36:7307751980969:::::" title="" target="" data-otel-label="">Notas de Venda</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-mail-forward" data-shortcut=""><a href="f?p=2001:12:7307751980969:::::" title="" target="" data-otel-label="">Trans. Entre Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut=""><a href="f?p=2001:61:7307751980969:::::" title="" target="" data-otel-label="">Vendas para Clientes</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sign-out" data-shortcut=""><a href="f?p=2001:234:7307751980969:::::" title="" target="" data-otel-label="">Liberar Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-user" data-shortcut=""><a href="f?p=2001:171:7307751980969:::::" title="" target="" data-otel-label="">Indica&#xE7;&#xF5;es</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-user" data-shortcut=""><a href="f?p=2001:738:7307751980969:::::" title="" target="" data-otel-label="">Desafio Romance</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-cards" data-shortcut=""><a href="f?p=2001:736:7307751980969:::::" title="" target="" data-otel-label="">Rel. Desafio Rom</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-crosshairs" data-shortcut=""><a href="f?p=2001:737:7307751980969:::::" title="" target="" data-otel-label="">Rel. Desafio Dist.</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:675:7307751980969:::::" title="" target="" data-otel-label="">Requisi&#xE7;&#xF5;es Pagamentos</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-table" data-shortcut="">
-  <a href="f?p=2001:47:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Estoque</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-table"></span>
-      <span class="a-TreeView-label">Estoque</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-car" data-shortcut=""><a href="f?p=2001:2:7307751980969:::::" title="" target="" data-otel-label="">Distribui&#xE7;&#xE3;o</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-external-link" data-shortcut=""><a href="f?p=2001:41:7307751980969:::::" title="" target="" data-otel-label="">Atual</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-th-list" data-shortcut=""><a href="f?p=2001:42:7307751980969:::::" title="" target="" data-otel-label="">Hist&#xF3;rico</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-table" data-shortcut=""><a href="f?p=2001:192:7307751980969:::::" title="" target="" data-otel-label="">Planilha de Distribui&#xE7;&#xE3;o</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-arrows" data-shortcut=""><a href="f?p=2001:258:7307751980969:::::" title="" target="" data-otel-label="">Efetuar Distribui&#xE7;&#xE3;o</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-cubes" data-shortcut=""><a href="f?p=2001:244:7307751980969:::::" title="" target="" data-otel-label="">Reembalagem</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-external-link" data-shortcut=""><a href="f?p=2001:112:7307751980969:::::" title="" target="" data-otel-label="">Atual</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-th-list" data-shortcut=""><a href="f?p=2001:116:7307751980969:::::" title="" target="" data-otel-label="">Hist&#xF3;rico</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dedent" data-shortcut=""><a href="f?p=2001:102:7307751980969:::::" title="" target="" data-otel-label="">Transf. p&#x2F; Distrib.</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-car" data-shortcut=""><a href="f?p=2001:402:7307751980969:::::" title="" target="" data-otel-label="">Produtividade Reembalagem</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-truck" data-shortcut=""><a href="f?p=2001:3:7307751980969:::::" title="" target="" data-otel-label="">Distribui&#xE7;&#xE3;o PA</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-external-link" data-shortcut=""><a href="f?p=2001:122:7307751980969:::::" title="" target="" data-otel-label="">Atual</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-th-list" data-shortcut=""><a href="f?p=2001:247:7307751980969:::::" title="" target="" data-otel-label="">Hist&#xF3;rico</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-arrows-alt" data-shortcut=""><a href="f?p=2001:255:7307751980969:::::" title="" target="" data-otel-label="">Planilha de Distribui&#xE7;&#xE3;o</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-file-archive-o" data-shortcut=""><a href="f?p=2001:22:7307751980969:::::" title="" target="" data-otel-label="">Receb. Compras</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-automobile" data-shortcut=""><a href="f?p=2001:16:7307751980969:::::" title="" target="" data-otel-label="">Cargas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-undo" data-shortcut=""><a href="f?p=2001:113:7307751980969:::::" title="" target="" data-otel-label="">Devolu&#xE7;&#xF5;es</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-slideshare" data-shortcut=""><a href="f?p=2001:213:7307751980969:::::" title="" target="" data-otel-label="">Transf. De Mercadorias</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-refresh" data-shortcut=""><a href="f?p=2001:185:7307751980969:::::" title="" target="" data-otel-label="">Atualizar Produto</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:554:7307751980969:::::" title="" target="" data-otel-label="">Balan&#xE7;o</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="" data-shortcut=""><a href="f?p=2001::7307751980969:::::" title="" target="" data-otel-label="">Ver Valores de Balan&#xE7;o</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-suitcase" data-shortcut=""><a href="f?p=2001:520:7307751980969:::::" title="" target="" data-otel-label="">Balan&#xE7;o de Cat&#xE1;logos</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut="">
-  <a href="f?p=2001:64:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Fechamentos</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-calculator"></span>
-      <span class="a-TreeView-label">Fechamentos</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-angle-down" data-shortcut=""><a href="f?p=2001:70:7307751980969:::::" title="" target="" data-otel-label="">Entradas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-bitcoin" data-shortcut=""><a href="f?p=2001:81:7307751980969:::::" title="" target="" data-otel-label="">Despesas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-angle-up" data-shortcut=""><a href="f?p=2001:84:7307751980969:::::" title="" target="" data-otel-label="">Sa&#xED;das</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-download" data-shortcut=""><a href="f?p=2001:183:7307751980969:::::" title="" target="" data-otel-label="">Acertos Pend.</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-usd" data-shortcut=""><a href="f?p=2001:74:7307751980969:::::" title="" target="" data-otel-label="">Acertos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-bank" data-shortcut=""><a href="f?p=2001:89:7307751980969:::::" title="" target="" data-otel-label="">Vendas Diretas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut=""><a href="f?p=2001:91:7307751980969:::::" title="" target="" data-otel-label="">Fechamentos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-briefcase" data-shortcut=""><a href="f?p=2001:173:7307751980969:::::" title="" target="" data-otel-label="">Empr&#xE9;stimos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-fighter-jet" data-shortcut=""><a href="f?p=2001:195:7307751980969:::::" title="" target="" data-otel-label="">Cheques S&#x2F; Fundo</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-tty" data-shortcut=""><a href="f?p=2001:232:7307751980969:::::" title="" target="" data-otel-label="">Liga&#xE7;&#xF5;es p&#x2F; Dep&#xF3;sitos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-area-chart" data-shortcut=""><a href="f?p=2001:241:7307751980969:::::" title="" target="" data-otel-label="">Lucratividade Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sort-numeric-asc" data-shortcut=""><a href="f?p=2001:465:7307751980969:::::" title="" target="" data-otel-label="">Ranking de Cobran&#xE7;as</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-picture-o" data-shortcut=""><a href="f?p=2001:482:7307751980969:::::" title="" target="" data-otel-label="">Fotos de Comprovantes</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sort-numeric-asc" data-shortcut=""><a href="f?p=2001:483:7307751980969:::::" title="" target="" data-otel-label="">Pontua&#xE7;&#xE3;o</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-align-justify" data-shortcut="">
-  <a href="f?p=2001:45:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Relat&#xF3;rios</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-align-justify"></span>
-      <span class="a-TreeView-label">Relat&#xF3;rios</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-table" data-shortcut=""><a href="f?p=2001:35:7307751980969:::::" title="" target="" data-otel-label="">Estoque</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-automobile" data-shortcut=""><a href="f?p=2001:21:7307751980969:::::" title="" target="" data-otel-label="">Carga</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-reorder" data-shortcut=""><a href="f?p=2001:153:7307751980969:::::" title="" target="" data-otel-label="">Alvo</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-reorder" data-shortcut=""><a href="f?p=2001:246:7307751980969:::::" title="" target="" data-otel-label="">Alvo (teste)</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-stack-overflow" data-shortcut=""><a href="f?p=2001:202:7307751980969:::::" title="" target="" data-otel-label="">Devolu&#xE7;&#xF5;es Detalhadas</a></li><li data-id="" data-disabled="" data-icon="" data-shortcut=""><a href="f?p=2001:327:7307751980969:::::" title="" target="" data-otel-label="">Controle de Defeitos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-instagram" data-shortcut=""><a href="f?p=2001:432:7307751980969:::::" title="" target="" data-otel-label="">Produtos para Postagem</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-exchange" data-shortcut=""><a href="f?p=2001:435:7307751980969:::::" title="" target="" data-otel-label="">Acompanhamento de Pe&#xE7;as</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-truck" data-shortcut=""><a href="f?p=2001:527:7307751980969:::::" title="" target="" data-otel-label="">Acompanhamento de Balan&#xE7;os</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-institution" data-shortcut=""><a href="f?p=2001:10:7307751980969:::::" title="" target="" data-otel-label="">Vendas</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-bell-o" data-shortcut=""><a href="f?p=2001:95:7307751980969:::::" title="" target="" data-otel-label="">D&#xE9;bitos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-copy" data-shortcut=""><a href="f?p=2001:97:7307751980969:::::" title="" target="" data-otel-label="">Romance x Favorita</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:177:7307751980969:::::" title="" target="" data-otel-label="">% Venda</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-trophy" data-shortcut=""><a href="f?p=2001:226:7307751980969:::::" title="" target="" data-otel-label="">Ranking de Clientes</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-send" data-shortcut=""><a href="f?p=2001:239:7307751980969:::::" title="" target="" data-otel-label="">Lista de D&#xE9;bitos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-shopping-cart" data-shortcut=""><a href="f?p=2001:231:7307751980969:::::" title="" target="" data-otel-label="">Itens Vendidos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-automobile" data-shortcut=""><a href="f?p=2001:238:7307751980969:::::" title="" target="" data-otel-label="">Itens Distribuidos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-shopping-cart" data-shortcut=""><a href="f?p=2001:705:7307751980969:::::" title="" target="" data-otel-label="">Notas com 40% Comiss&#xE3;o</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-circle-o-notch" data-shortcut=""><a href="f?p=2001:19:7307751980969:::::" title="" target="" data-otel-label="">Diversos</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-pencil" data-shortcut=""><a href="f?p=2001:158:7307751980969:::::" title="" target="" data-otel-label="">Lista de Clientes</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-pencil-square-o" data-shortcut=""><a href="f?p=2001:201:7307751980969:::::" title="" target="" data-otel-label="">Pend&#xEA;ncias de Anota&#xE7;&#xF5;es</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-check" data-shortcut=""><a href="f?p=2001:205:7307751980969:::::" title="" target="" data-otel-label="">Anota&#xE7;&#xF5;es Conclu&#xED;das</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-circle-o-notch" data-shortcut=""><a href="f?p=2001:224:7307751980969:::::" title="" target="" data-otel-label="">Manuten&#xE7;&#xF5;es de Equipamentos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-users" data-shortcut=""><a href="f?p=2001:229:7307751980969:::::" title="" target="" data-otel-label="">Lista ID Clientes</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-users" data-shortcut=""><a href="f?p=2001:230:7307751980969:::::" title="" target="" data-otel-label="">Rela&#xE7;&#xE3;o de Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-adn" data-shortcut=""><a href="f?p=2001:235:7307751980969:::::" title="" target="" data-otel-label="">Regi&#xF5;es Atendidas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-thumbs-o-down" data-shortcut=""><a href="f?p=2001:221:7307751980969:::::" title="" target="" data-otel-label="">Defeitos Fornecedores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-thumbs-down" data-shortcut=""><a href="f?p=2001:50:7307751980969:::::" title="" target="" data-otel-label="">Notas com Pedidos Cancelados</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut=""><a href="f?p=2001:296:7307751980969:::::" title="" target="" data-otel-label="">Notas p&#x2F; Setor de Cobran&#xE7;a</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-tasks" data-shortcut=""><a href="f?p=2001:297:7307751980969:::::" title="" target="" data-otel-label="">Notas Perdidas</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-usd" data-shortcut=""><a href="f?p=2001:329:7307751980969:::::" title="" target="" data-otel-label="">Atendimento Supervisores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-tasks" data-shortcut=""><a href="f?p=2001:347:7307751980969:::::" title="" target="" data-otel-label="">Notas Enviadas para Cobran&#xE7;a</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-tablet" data-shortcut=""><a href="f?p=2001:441:7307751980969:::::" title="" target="" data-otel-label="">Notifica&#xE7;&#xF5;es Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-shopping-basket" data-shortcut=""><a href="f?p=2001:447:7307751980969:::::" title="" target="" data-otel-label="">Acompanhamento dos Atendimentos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-line-chart" data-shortcut=""><a href="f?p=2001:668:7307751980969:::::" title="" target="" data-otel-label="">Dash Notas em Aberto</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut=""><a href="f?p=2001:27:7307751980969:::::" title="" target="" data-otel-label="">Financeiro</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:150:7307751980969:::::" title="" target="" data-otel-label="">Pagamento de D&#xE9;bitos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calculator" data-shortcut=""><a href="f?p=2001:188:7307751980969:::::" title="" target="" data-otel-label="">Cobran&#xE7;as</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:267:7307751980969:::::" title="" target="" data-otel-label="">Balanco de Distribuidores</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-truck" data-shortcut=""><a href="f?p=2001:629:7307751980969:::::" title="" target="" data-otel-label="">Negocia&#xE7;&#xF5;es de Balan&#xE7;os</a></li></ul></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-check-square-o" data-shortcut=""><a href="f?p=2001:443:7307751980969:::::" title="" target="" data-otel-label="">Controladoria</a><ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-car" data-shortcut=""><a href="f?p=2001:524:7307751980969:::::" title="" target="" data-otel-label="">Controle de Distribuidores</a></li></ul></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-star-o" data-shortcut="">
-  <a href="f?p=2001:222:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Favorita</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-star-o"></span>
-      <span class="a-TreeView-label">Favorita</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-send" data-shortcut=""><a href="f?p=2001:199:7307751980969:::::" title="" target="" data-otel-label="">Pedidos a Vencer</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-thumbs-o-down" data-shortcut=""><a href="f?p=2001:191:7307751980969:::::" title="" target="" data-otel-label="">Pedidos Vencidos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-credit-card" data-shortcut=""><a href="f?p=2001:253:7307751980969:::::" title="" target="" data-otel-label="">Pedidos Quitados</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-ban" data-shortcut=""><a href="f?p=2001:252:7307751980969:::::" title="" target="" data-otel-label="">Pedidos Cancelados</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-angle-double-left" data-shortcut=""><a href="f?p=2001:345:7307751980969:::::" title="" target="" data-otel-label="">Pedidos N&#xE3;o Aprovados</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-stack-overflow" data-shortcut=""><a href="f?p=2001:197:7307751980969:::::" title="" target="" data-otel-label="">Envio de Boletos para Cobran&#xE7;a</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-copy" data-shortcut=""><a href="f?p=2001:218:7307751980969:::::" title="" target="" data-otel-label="">Protocolo de Canc&#x2F;Prorrog&#x2F;Pagamento</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-calendar-o" data-shortcut=""><a href="f?p=2001:217:7307751980969:::::" title="" target="" data-otel-label="">Relat&#xF3;rio de Venda Direta</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-table" data-shortcut=""><a href="f?p=2001:212:7307751980969:::::" title="" target="" data-otel-label="">Hist&#xF3;rico de Comiss&#xF5;es</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-task" data-shortcut=""><a href="f?p=2001:323:7307751980969:::::" title="" target="" data-otel-label="">Pagamentos de Pedidos Favorita</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-amazon" data-shortcut=""><a href="f?p=2001:336:7307751980969:::::" title="" target="" data-otel-label="">Pagamento de Venda Direta</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-truck" data-shortcut=""><a href="f?p=2001:519:7307751980969:::::" title="" target="" data-otel-label="">Controle de Pedidos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sort-numeric-asc" data-shortcut=""><a href="f?p=2001:587:7307751980969:::::" title="" target="" data-otel-label="">Ranking Semanal</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-shopping-cart" data-shortcut=""><a href="f?p=2001:595:7307751980969:::::" title="" target="" data-otel-label="">Vendas de Produtos</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sort-numeric-asc" data-shortcut=""><a href="f?p=2001:754:7307751980969:::::" title="" target="" data-otel-label="">Desafio Favorita</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-tasks" data-shortcut="">
-  <a href="f?p=2001:88:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Ticket [2]</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-tasks"></span>
-      <span class="a-TreeView-label">Ticket [2]</span>
-    </div>
-  </div>
-</li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-question" data-shortcut="">
-  <a href="f?p=2001:388:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Questionamentos[1]</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-question"></span>
-      <span class="a-TreeView-label">Questionamentos[1]</span>
-    </div>
-  </div>
-</li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-download" data-shortcut="">
-  <a href="f?p=2001:380:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Links Auxiliares</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-download"></span>
-      <span class="a-TreeView-label">Links Auxiliares</span>
-    </div>
-  </div>
-</li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-shopping-bag" data-shortcut="">
-  <a href="f?p=2001:407:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">APP Romance</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-shopping-bag"></span>
-      <span class="a-TreeView-label">APP Romance</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-cubes" data-shortcut=""><a href="f?p=2001:382:7307751980969:::::" title="" target="" data-otel-label="">B.I APP Romance</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-television" data-shortcut=""><a href="f?p=2001:386:7307751980969:::::" title="" target="" data-otel-label="">Logins por Equipamento</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-contao" data-shortcut="">
-  <a href="f?p=2001:572:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Cobraki</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-contao"></span>
-      <span class="a-TreeView-label">Cobraki</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-money" data-shortcut=""><a href="f?p=2001:567:7307751980969:::::" title="" target="" data-otel-label="">Negocia&#xE7;&#xF5;es Cobraki</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-line-chart" data-shortcut=""><a href="f?p=2001:569:7307751980969:::::" title="" target="" data-otel-label="">Cobraki</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-sticky-note-o" data-shortcut="">
-  <a href="f?p=2001:574:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Assinatura Eletr&#xF4;nica</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-sticky-note-o"></span>
-      <span class="a-TreeView-label">Assinatura Eletr&#xF4;nica</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-line-chart" data-shortcut=""><a href="f?p=2001:575:7307751980969:::::" title="" target="" data-otel-label="">Dashboard</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-television" data-shortcut=""><a href="f?p=2001:602:7307751980969:::::" title="" target="" data-otel-label="">Assinaturas Eletronicas</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-briefcase" data-shortcut="">
-  <a href="f?p=2001:581:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Comunica&#xE7;&#xE3;o MEI</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-briefcase"></span>
-      <span class="a-TreeView-label">Comunica&#xE7;&#xE3;o MEI</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-money" data-shortcut=""><a href="f?p=2001:641:7307751980969:::::" title="" target="" data-otel-label="">Show de Pr&#xEA;mios</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-money" data-shortcut=""><a href="f?p=2001:673:7307751980969:::::" title="" target="" data-otel-label="">Ranking Favorita Pagos</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-star-o" data-shortcut="">
-  <a href="f?p=2001:678:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">An&#xE1;lise Estrat&#xE9;gica</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-star-o"></span>
-      <span class="a-TreeView-label">An&#xE1;lise Estrat&#xE9;gica</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-star-o" data-shortcut=""><a href="f?p=2001:560:7307751980969:::::" title="" target="" data-otel-label="">Dias em estoque</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-money" data-shortcut=""><a href="f?p=2001:539:7307751980969:::::" title="" target="" data-otel-label="">An&#xE1;lise de Inadimpl&#xEA;ncia</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-area-chart" data-shortcut=""><a href="f?p=2001:545:7307751980969:::::" title="" target="" data-otel-label="">Atendimento de Cidades</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-sort-numeric-asc" data-shortcut=""><a href="f?p=2001:548:7307751980969:::::" title="" target="" data-otel-label="">Acompanhamento de Crescimento</a></li></ul></li><li data-current="false" data-id="" data-disabled="" data-icon="fa&#x20;fa-star-o" data-shortcut="">
-  <a href="f?p=2001:706:7307751980969:::::" title="" style="display:none;" target="" data-otel-label="">Estrelas Romance</a>
-  <div class="a-TreeView-node a-TreeView-node--topLevel" aria-hidden="true">
-    <div role="none" class="a-TreeView-row"></div>
-    <div role="none" class="a-TreeView-content">
-      <span class="fa fa&#x20;fa-star-o"></span>
-      <span class="a-TreeView-label">Estrelas Romance</span>
-    </div>
-  </div>
-<ul style="display:none;"><li data-id="" data-disabled="" data-icon="fa&#x20;fa-dollar" data-shortcut=""><a href="f?p=2001:716:7307751980969:::::" title="" target="" data-otel-label="">Rel.Pontua&#xE7;&#xE3;o</a></li><li data-id="" data-disabled="" data-icon="fa&#x20;fa-trophy" data-shortcut=""><a href="f?p=2001:751:7307751980969:::::" title="" target="" data-otel-label="">Rel.Brilhou Decolou</a></li></ul></li>    </ul>
-  </div>
-</div>
-<script nonce="ohUNPb8ILk5jTLh011wLWw">
-(() => {
-  const pref = "ORA_WWV_apex.toggleCore.nav.2001.preferenceForExpanded",
-        nav  = document.getElementById('t_TreeNav').classList,
-        body = document.getElementById('t_PageBody');
-  if ( !sessionStorage.getItem( pref ) ) { sessionStorage.setItem( pref, !nav.contains('js-defaultCollapsed') ); }
-  if ( nav.contains('js-navCollapsed--default') ) {
-      body?.classList.add('js-navCollapsed--icons');
-      if ( sessionStorage.getItem( pref ) === "false" ) { body?.classList.add('js-navCollapsed'); }
-  }
-  if ( sessionStorage.getItem( pref ) === "true" && window.matchMedia("(min-width: " + getComputedStyle(document.documentElement).getPropertyValue("--js-mq-lg") + ")").matches) { body?.classList.add('js-navExpanded'); }
-  for (const label of document.querySelectorAll(".a-TreeView .a-TreeView-label")) {
-      label.textContent = label.textContent.replaceAll(/\[(.*?)\]/ig, '');
-  }
+(function () {
+const centralDados = (() => {
+    const VAZIO = '\u0000central-vazio';
+    const INDICE = '__central_chaves__';
+    const { get, set, delete: apagar } = API.storage; // gaveta só deste módulo
+    const chaves = () => { const c = get(INDICE, null); return Array.isArray(c) ? c : []; };
+    const ouvintes = new Map();
+    const avisar = (chave, antigo, novo, deFora) => ouvintes.forEach(o => {
+        if (o.chave !== chave) return;
+        o.ultimo = JSON.stringify(novo);
+        o.funcao(chave, antigo, novo, deFora);
+    });
+    const dados = {
+        ler(chave, padrao) { const v = get(chave, VAZIO); return v === VAZIO ? padrao : v; },
+        gravar(chave, valor) {
+            const antigo = ouvintes.size ? dados.ler(chave) : undefined;
+            set(chave, valor);
+            const c = chaves();
+            if (!c.includes(chave)) set(INDICE, [...c, chave]);
+            avisar(chave, antigo, valor, false);
+        },
+        apagar(chave) {
+            const antigo = ouvintes.size ? dados.ler(chave) : undefined;
+            apagar(chave);
+            const c = chaves();
+            if (c.includes(chave)) set(INDICE, c.filter(k => k !== chave));
+            avisar(chave, antigo, undefined, false);
+        },
+        listar: chaves,
+        ouvir(chave, funcao) {
+            const o = { chave, funcao, ultimo: JSON.stringify(dados.ler(chave)) };
+            o.relogio = setInterval(() => { // percebe mudanças feitas em outras guias
+                const novo = dados.ler(chave);
+                if (JSON.stringify(novo) === o.ultimo) return;
+                const antigo = o.ultimo === undefined ? undefined : JSON.parse(o.ultimo);
+                o.ultimo = JSON.stringify(novo);
+                funcao(chave, antigo, novo, true);
+            }, 1000);
+            const id = Math.random().toString(36).slice(2);
+            ouvintes.set(id, o);
+            return id;
+        },
+        desligar(id) { const o = ouvintes.get(id); if (o) { clearInterval(o.relogio); ouvintes.delete(id); } }
+    };
+    return dados;
 })();
-</script>
-  <div class="t-Body-main">
-    <div class="t-Body-title" id="t_Body_title"><div class="t-Region t-Region--noPadding t-Region--removeHeader js-removeLandmark t-Region--scrollBody" id="R1504172638791062907"  role="region" aria-label="Questionamento" >
- <div class="t-Region-header">
-  <div class="t-Region-headerItems t-Region-headerItems--title">
-    <span class="t-Region-headerIcon"><span class="t-Icon " aria-hidden="true"></span></span>
-    <h2 class="t-Region-title" id="R1504172638791062907_heading" data-apex-heading>Questionamento</h2>
-  </div>
-  <div class="t-Region-headerItems t-Region-headerItems--buttons"><span class="js-maximizeButtonContainer"></span></div>
- </div>
- <div class="t-Region-bodyWrap">
-   <div class="t-Region-buttons t-Region-buttons--top">
-    <div class="t-Region-buttons-left"></div>
-    <div class="t-Region-buttons-right"></div>
-   </div>
-   <div class="t-Region-body">
-     <div class="t-Region-orderBy"></div>
-     <div class="t-Form-fieldContainer rel-col  apex-item-wrapper apex-item-wrapper--display-only" id="P0_AVISO_NORMAL_CONTAINER" data-otel-label="P0_AVISO_NORMAL"><div class="t-Form-labelContainer col col-null">
-<label for="P0_AVISO_NORMAL" id="P0_AVISO_NORMAL_LABEL" class="t-Form-label"></label>
-</div>
-<div class="t-Form-inputContainer col col-null"><div class="t-Form-itemWrapper"><span class="t-Form-itemText t-Form-itemText--pre"><font color="BLUE">    Você possui um Questionamento pendente de leitura! Por favor verifique a informação ou entre em contato com a Controladoria!
-    </font></span><input type="hidden" id="P0_AVISO_NORMAL" name="P0_AVISO_NORMAL" data-type="VARCHAR2" value=""><input type="hidden" data-for="P0_AVISO_NORMAL" value="3cFa75MaxzsfmJSsLV7gf3vJ-PBiTQDJI7lGGKHjL-H0i36TXJ9nSq95_R3I6suf8O3A95LT9oLxq9tmw9puEA"><span id="P0_AVISO_NORMAL_DISPLAY"  class="display_only&#x20;apex-item-display-only"  data-escape="true"></span></div><span id="P0_AVISO_NORMAL_error_placeholder" class="a-Form-error" data-template-id="2318601014859922299_ET"></span></div></div>
-     
-   </div>
-   <div class="t-Region-buttons t-Region-buttons--bottom">
-    <div class="t-Region-buttons-left"></div>
-    <div class="t-Region-buttons-right"></div>
-   </div>
- </div>
-</div>
-<script language="javascript">
 
+const GM_getValue = centralDados.ler;
 
-function fnc_imprimelistapreco()
-{
-  window.open('f?p=2001:154:7307751980969::NO::','listapreco', 'toolbar=no,location=no,status=no,menubar=yes,scrollbars=yes,resizable=no,width=700,height=800,left=600,top=100','_blank'); void(0);
+const GM_setValue = centralDados.gravar;
+
+function centralEvento(alvo, tipo, funcao, opcoes) {
+    // O mestre roda depois do carregamento: se o evento já passou, chama a função agora.
+    const passou = tipo === 'load' ? document.readyState === 'complete' : document.readyState !== 'loading';
+    if (!passou) { alvo.addEventListener(tipo, funcao, opcoes); return; }
+    if (!funcao) return;
+    setTimeout(() => {
+        const evento = new Event(tipo);
+        if (typeof funcao === 'function') funcao.call(alvo, evento); else funcao.handleEvent(evento);
+    }, 0);
 }
 
-function ExibeAguarde() {
- window.aguarde = {posicao:$(document).scrollTop(),
-       $aguarde: $("<div>").css({"position":"absolute", 
-        "top":"0px",
-        "left":"0px",
-        "right":"0px",
-        "bottom":"0px",
-        "background":"white",
-        "text-align":"center",
-        "font-size":"20px",
-        "padding-top":"25%",
-        "cursor":"progress",
-        "z-index":10000})
-       .text("Aguarde... Pedido está sendo Integrado!")
-       .appendTo($("body"))
-      };
+const centralIniciar = () => (function () {
+// ======== CÓDIGO ORIGINAL ========
+(function () {
+    'use strict';
 
- $(document).scrollTop(0);
- window.aguarde.$aguarde.show();
-}
+    const ID_CASA = 'lm-teclas-casa';
+    if (document.getElementById(ID_CASA)) return; // avulso e módulo da Central juntos: só um funciona
 
-function OcultaAguarde() {
- window.aguarde.$aguarde.remove();
- $(document).scrollTop(window.aguarde.posicao);
+    const pagina = typeof unsafeWindow !== 'undefined' && unsafeWindow ? unsafeWindow : window;
+    const K_ATALHOS = 'romance-teclas:atalhos-v1';
+    const K_PREFS = 'romance-teclas:preferencias-v1';
+    const K_MAPA = 'romance-teclas:mapa-v1';
 
-}
+    /* ================== GUARDAR ================== */
 
-</script>
+    function ler(chave, padrao) {
+        try {
+            const v = typeof GM_getValue === 'function' ? GM_getValue(chave, null) : JSON.parse(localStorage.getItem(chave));
+            return v === null || v === undefined ? padrao : v;
+        } catch (_e) { return padrao; }
+    }
+    function gravar(chave, valor) {
+        if (typeof GM_setValue === 'function') GM_setValue(chave, valor);
+        else localStorage.setItem(chave, JSON.stringify(valor));
+    }
+    const lerAtalhos = () => {
+        const l = ler(K_ATALHOS, []);
+        const texto = v => typeof v === 'string' && v;
+        return Array.isArray(l) ? l.filter(a => a && texto(a.tecla) && texto(a.ident) && texto(a.pag) && texto(a.nome) && (a.tipo === 'botao' || (a.tipo === 'pagina' && a.app && a.num))) : [];
+    };
+    const prefs = { pausado: false, mostrar: true, topo: 50 };
+    function lerPrefs() {
+        const p = ler(K_PREFS, null) || {};
+        prefs.pausado = p.pausado === true;
+        prefs.mostrar = p.mostrar !== false;
+        prefs.topo = Number.isFinite(p.topo) ? Math.min(Math.max(p.topo, 2), 98) : 50;
+    }
+    lerPrefs();
+    const salvarPrefs = () => gravar(K_PREFS, { ...prefs });
 
-<!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-105581092-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    /* ================== TEXTO ================== */
 
-  gtag('config', 'UA-105581092-1');
-</script>
-<div class="t-Form-fieldContainer t-Form-fieldContainer--stacked select apex-item-wrapper apex-item-wrapper--has-initial-value apex-item-wrapper--select-list" id="P0_IDFILIAL_CONTAINER" data-otel-label="P0_IDFILIAL"><div class="t-Form-labelContainer">
-<label for="P0_IDFILIAL" id="P0_IDFILIAL_LABEL" class="t-Form-label">Empresa</label> 
-</div><div class="t-Form-inputContainer"><div class="t-Form-itemWrapper"><select  id="P0_IDFILIAL" name="P0_IDFILIAL" class="selectlist&#x20;apex-item-select" data-native-menu="false"  size="1"  data-action="a-select-list-redirect-set-value" ><option value="1223" selected="selected" >Teresina</option>
-</select></div><span id="P0_IDFILIAL_error_placeholder" class="a-Form-error" data-template-id="3031561666792084173_ET"></span></div></div><input type="hidden" name="P0_NOMEFILIAL" id="P0_NOMEFILIAL" data-type="VARCHAR2" value="Teresina"><input type="hidden" name="P0_IDPOSTOAVANCADO" id="P0_IDPOSTOAVANCADO" data-type="VARCHAR2" value=""><input type="hidden" name="P0_ESTOQUEPORGRADE" id="P0_ESTOQUEPORGRADE" data-type="VARCHAR2" value="S"><input type="hidden" name="P0_LIBERAR40COMPEDIDO" id="P0_LIBERAR40COMPEDIDO" data-type="VARCHAR2" value="N"><input type="hidden" name="P0_ESTOQUECONGELADO" id="P0_ESTOQUECONGELADO" data-type="VARCHAR2" value="N"></div>
-    <div class="t-Body-content" id="t_Body_content">
-      <main id="main" class="t-Body-mainContent">
-        <span id="APEX_SUCCESS_MESSAGE" data-template-id="4072355960268175073_S" class="apex-page-success u-hidden"></span><span id="APEX_ERROR_MESSAGE" data-template-id="4072355960268175073_E" class="apex-page-error u-hidden"></span>
-        <div class="t-Body-fullContent"></div>
-        <div class="t-Body-contentInner"><div class="container">
-<div class="row ">
-<div class="col col-12 apex-col-auto col-start col-end" ><div id="R34128667985246382"  role="region" aria-label="Mapa&#x20;do&#x20;Sistema"  class="t-IRR-region ">
-  <h2 class="t-IRR-title" id="R34128667985246382_heading" data-apex-heading>Mapa do Sistema</h2>
-    <div class="t-Region-orderBy"></div>
-    
-    <div id="R34128667985246382_ir" class="a-IRR-container a-IRR-searchMode--row"><div id="R34128667985246382_worksheet_region" class="a-IRR"><div id="R34128667985246382_single_row_view" class="a-IRR-singleRowView"></div><div id="R34128667985246382_full_view" class="a-IRR-fullView"><div id="R34128667985246382_actions_menu"></div><div id="R34128667985246382_column_search_drop" class="a-IRR-colSearch"></div><div id="R34128667985246382_toolbar" class="a-IRR-toolbar"><div role="region" aria-label="Barra&#x20;de&#x20;Pesquisa" id="R34128667985246382_toolbar_controls" class="a-IRR-controls"><div class="a-IRR-controlGroup a-IRR-controlGroup--search"><div class="a-IRR-search"><input type="hidden" id="R34128667985246382_column_search_current_column" /><span id="R34128667985246382_column_search_root" class="a-IRR-searchIcon" aria-hidden="true"><span class="a-Icon icon-search" aria-hidden="true"></span></span><div class="a-IRR-searchFieldContainer"><input class="a-IRR-search-field" id="R34128667985246382_search_field" aria-label="Pesquisa&#x20;de&#x20;Linha" aria-haspopup="listbox" aria-expanded="false" aria-controls="R34128667985246382_search_panel" placeholder="Pesquisar" type="search" size="30" maxlength="4000" role="combobox" value="" /><span id="R34128667985246382_clear_search_field" class="a-IRR-clearButton" aria-hidden="true"></span></div><div id="R34128667985246382_search_panel" class="a-IRR-searchPanel" role="listbox" aria-label="Barra&#x20;de&#x20;Pesquisa" hidden></div></div></div><input type="hidden" id="R34128667985246382_row_select" value="100000" /><div class="a-IRR-controlGroup a-IRR-controlGroup--options"><div class="a-IRR-actions"><button id="R34128667985246382_actions_button" class="a-Button a-IRR-button a-IRR-button--actions a-Button--withIcon a-Button--noLabel" type="button" data-menu="R34128667985246382_actions_menu" title="A&#xE7;&#xF5;es"><span class="a-IRR-actionsLabel u-vh">A&#xE7;&#xF5;es</span><span aria-hidden="true" class="a-Icon icon-actions"></span></button></div></div></div></div><div id="R34128667985246382_content" class="a-IRR-content "><div id="R34128667985246382_dialog_js" class="a-IRR-dialogBody u-DisplayNone"></div><input type="hidden" id="R34128667985246382_worksheet_id" value="34128828565246382" />
-<input type="hidden" id="R34128667985246382_app_user" value="JHONESS" />
-<input type="hidden" id="R34128667985246382_report_id" value="34130815943248572" />
-<input type="hidden" id="R34128667985246382_editable_report" value="" />
-<input type="hidden" id="R34128667985246382_view_mode" value="REPORT" />
-<div role="region" aria-label="Defini&#xE7;&#xF5;es&#x20;do&#x20;Relat&#xF3;rio" class="a-MediaBlock a-IRR-controlsContainer" id="R34128667985246382_control_panel"><div class="a-MediaBlock-graphic"><h3 aria-hidden="true" class="u-vh">Definições do Relatório</h3>
-<span role="heading" aria-level="3"><button type="button" class="a-Button a-IRR-button a-IRR-button--controls"><span class="a-Icon a-Collapsible-icon icon-down-arrow" aria-hidden="true"></span></button></span>
-</div>
-<div class="a-MediaBlock-content">
-<ul role="none" class="a-Chips a-Chips--wrap a-IRR-controls">
-<li class="a-Chip a-Chip--applied a-IRR-controls-item a-IRR-controls-item--filter" aria-labelledby="control_text_296988503158566518" role="region"><span class="a-IRR-controls-cell"><input class="a-IRR-controlsCheckbox" data-setting="filter" data-filter-id="296988503158566518" aria-label="Filtrar" aria-describedby="control_text_296988503158566518" type="checkbox" id="control_296988503158566518" checked="checked" /><label for="control_296988503158566518" aria-hidden="true" class="a-IRR-controlsCheckboxLabel"></label></span><span class="a-IRR-controls-cell a-Chip-label"><span class="a-Icon a-IRR-controlsIcon icon-irr-filter" aria-hidden="true"></span></span><span class="a-IRR-controls-cell a-IRR-controls-cell--label"><button type="button" aria-describedby="control_text_296988503158566518" aria-controls="control_296988503158566518" class="a-IRR-button--edit a-IRR-controlsLabel" data-setting="filter" data-filter-id="296988503158566518" ><span aria-hidden="true" id="control_text_296988503158566518" class="a-Chip-text"><span class="a-Chip-value">Possui Acesso = &#x27;J&#xE1; possui acesso!&#x27;</span></span><span class="u-vh">Editar Filtro</span></button></span><span class="a-IRR-controls-cell a-IRR-controls-cell--remove"><button class="a-Button a-IRR-button a-Button--noUI a-IRR-button--remove a-Chip-remove" aria-label="Remover&#x20;Filtro" aria-describedby="control_text_296988503158566518" aria-controls="control_296988503158566518" type="button" data-setting="filter" data-filter-id="296988503158566518"><span aria-hidden="true" class="a-Icon icon-remove"></span><span class="u-vh">Remover Filtro</span></button></span></li>
+    const limpar = t => String(t || '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    // Contadores mudam a toda hora: "Ticket [2]" e "Ticket [5]" são o mesmo botão.
+    const semContagem = t => limpar(limpar(t).replace(/[[(]\s*(\d+|&\w+\.?)\s*[\])]/g, ' '));
+    const chaveTexto = t => semContagem(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().slice(0, 90);
+    const temLetra = t => /[\p{L}\p{N}]/u.test(t);
+    const q = (raiz, sel) => { try { return raiz.querySelector(sel); } catch (_e) { return null; } };
 
+    /* ================== TECLAS ================== */
 
-</ul>
-</div><div class="a-IRR-reportSummaryContainer u-DisplayNone" id="R34128667985246382_control_panel_summary"><ul class="a-Chips a-Chips--wrap a-IRR-reportSummary"><li class="a-Chip a-Chip--applied a-IRR-reportSummary-item a-IRR-reportSummary-item--filter"><a href="#" class="a-IRR-reportSummary-label" data-setting="filter" data-filter-id="296988503158566518"><span class="a-IRR-reportSummary-icon a-Chip-label" aria-label="Filtrar" role="img"><span class="a-Icon icon-irr-filter"></span></span><span class="a-IRR-reportSummary-value a-Chip-text"><span class="a-Chip-value">Possui Acesso</span></span></a></li></ul></div></div><style nonce="ohUNPb8ILk5jTLh011wLWw" id="R34128667985246382_worksheet_css">
-</style>
-<div role="region" aria-label="View&#x20;de&#x20;gr&#xE1;fico" id="R34128667985246382_chart" class="a-IRR-chartView"></div><div role="region" aria-label="View&#x20;Agrupar&#x20;por" id="R34128667985246382_group_by" class="a-IRR-groupByView"></div><div role="region" aria-label="View&#x20;de&#x20;tabela&#x20;din&#xE2;mica" id="R34128667985246382_pivot" class="a-IRR-pivotView"></div><div role="region" aria-label="View&#x20;de&#x20;dados" id="R34128667985246382_data_panel" class="a-IRR-reportView"><div class="a-IRR-tableContainer"><table aria-label="Mapa&#x20;do&#x20;Sistema,&#x20;Relat&#xF3;rio&#x20;&#x3D;&#x20;Padr&#xE3;o&#x20;Prim&#xE1;rio,&#x20;View&#x20;&#x3D;&#x20;Relat&#xF3;rio" data-protected="&#x2F;vk-UQBWrhn_-sZa96a18VLUTLelJ9AqMGr_Nz29xd19hc6Aq8w0HW8PyqpfOP1qq32mBNT7sfhqlzNUk5TKOng" data-submittable="&#x2F;CgToBL7V5blHbg1WDjj1RknTzUJIN8EqU_KGfh5DnMiHiMIF2r7RHiHWzXGehgLnqsttF-ciWnHQkob10VZP2w" class="a-IRR-table" id="34128828565246382">
-<tr><th class="a-IRR-header u-tC" id="C34130370648246390" ><a aria-haspopup="dialog" class="a-IRR-headerLink" data-column="34130370648246390" href="#">Nome da Pagina</a></th><th class="a-IRR-header u-tC" id="C34134868843269767" ><a aria-haspopup="dialog" class="a-IRR-headerLink" data-column="34134868843269767" href="#">Possui Acesso</a></th><th class="a-IRR-header u-tC" id="C33613532827977818" ><a aria-haspopup="dialog" class="a-IRR-headerLink" data-column="33613532827977818" href="#">Ir para Página</a></th></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Cadastros</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:32:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Horários de Acesso</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:281:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pessoas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:7:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Regiões de Venda</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:18:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Produtos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:184:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Atualização de Cadastro</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:292:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Gestão da Convenção</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:557:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Movimentação</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:39:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Notas de Venda</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:36:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Trans. Entre Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:12:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Vendas para Clientes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:61:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Liberar Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:234:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Indicações</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:171:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Desafio Romance</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:738:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Rel. Desafio Rom</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:736:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Rel. Desafio Dist.</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:737:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Requisições Pagamentos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:675:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Estoque</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:47:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Distribuição</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:2:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Atual</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:41:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Histórico</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:42:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Planilha de Distribuição</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:192:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Efetuar Distribuição</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:258:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Reembalagem</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:244:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Atual</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:112:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Histórico</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:116:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Transf. p/ Distrib.</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:102:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Produtividade Reembalagem</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:402:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Distribuição PA</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:3:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Atual</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:122:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Histórico</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:247:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Planilha de Distribuição</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:255:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Receb. Compras</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:22:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Cargas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:16:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Devoluções</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:113:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Transf. De Mercadorias</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:213:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Incluir Transferência</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001::7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Atualizar Produto</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:185:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Balanço</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:554:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Ver Balanços Anteriores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:506:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Ver Valores de Balanço</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001::7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Balanço de Catálogos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:520:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Corrigir Notas de Recebimento</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001::7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Alterar Semana Balanço</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001::7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Acessar Arquivos NF</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001::7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Fechamentos</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:64:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Entradas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:70:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Despesas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:81:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Saídas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:84:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Acertos Pend.</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:183:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Acertos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:74:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Vendas Diretas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:89:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Fechamentos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:91:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Empréstimos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:173:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Cheques S/ Fundo</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:195:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Ligações p/ Depósitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:232:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Lucratividade Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:241:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Ranking de Cobranças</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:465:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Fotos de Comprovantes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:482:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pontuação</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:483:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Relatórios</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:45:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Estoque</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:35:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Carga</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:21:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Alvo</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:153:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Alvo (teste)</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:246:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Devoluções Detalhadas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:202:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Controle de Defeitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:327:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Produtos para Postagem</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:432:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Acompanhamento de Peças</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:435:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Acompanhamento de Balanços</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:527:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Vendas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:10:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Débitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:95:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Romance x Favorita</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:97:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> % Venda</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:177:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Ranking de Clientes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:226:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Lista de Débitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:239:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Itens Vendidos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:231:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Itens Distribuidos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:238:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notas com 40% Comissão</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:705:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Diversos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:19:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Lista de Clientes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:158:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Pendências de Anotações</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:201:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Anotações Concluídas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:205:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Manutenções de Equipamentos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:224:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Lista ID Clientes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:229:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Relação de Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:230:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Regiões Atendidas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:235:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Defeitos Fornecedores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:221:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notas com Pedidos Cancelados</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:50:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notas p/ Setor de Cobrança</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:296:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notas Perdidas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:297:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Atendimento Supervisores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:329:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notas Enviadas para Cobrança</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:347:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Notificações Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:441:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Acompanhamento dos Atendimentos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:447:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Dash Notas em Aberto</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:668:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Financeiro</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:27:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Pagamento de Débitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:150:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Cobranças</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:188:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Balanco de Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:267:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Negociações de Balanços</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:629:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Controladoria</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:443:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i>   -> Controle de Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:524:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Favorita</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:222:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos a Vencer</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:199:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos Vencidos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:191:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos Quitados</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:253:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos Cancelados</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:252:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos Não Aprovados</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:345:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Envio de Boletos para Cobrança</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:197:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Protocolo de Canc/Prorrog/Pagamento</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:218:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Relatório de Venda Direta</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:217:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Histórico de Comissões</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:212:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pagamentos de Pedidos Favorita</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:323:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pagamento de Venda Direta</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:336:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Controle de Pedidos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:519:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Ranking Semanal</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:587:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Vendas de Produtos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:595:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Desafio Favorita</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:754:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Ticket [&AGUARDANDOAPROVACAO.]</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:88:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Pedidos Feitos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:187:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Débitos de Distribuidores</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:190:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Débitos de Clientes</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:191:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Lista de Consultoras</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:158:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Questionamentos[&QUESTIONAMENTO.]</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:388:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Links Auxiliares</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:380:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>APP Romance</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:407:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * B.I APP Romance</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:382:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Logins por Equipamento</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:386:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Cobraki</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:572:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Negociações Cobraki</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:567:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Cobraki</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:569:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Assinatura Eletrônica</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:574:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Dashboard</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:575:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Assinaturas Eletronicas</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:602:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Comunicação MEI</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:581:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Show de Prêmios</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:641:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Ranking Favorita Pagos</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:673:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Análise Estratégica</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:678:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Dias em estoque</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:560:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Análise de Inadimplência</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:539:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Atendimento de Cidades</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:545:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Acompanhamento de Crescimento</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:548:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Estrelas Romance</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:706:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Rel.Pontuação</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:716:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><i> * Rel.Brilhou Decolou</i></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:751:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr><tr    ><td class=" u-tL" headers="C34130370648246390" ><b>Libera o lápis para edição das Saídas</b></td><td class=" u-tL" headers="C34134868843269767" >Já possui acesso!</td><td class=" u-tL" headers="C33613532827977818" ><a href="f?p=2001:0:7307751980969::NO:::" ><img src="/i/e2.gif" alt="" /></a></td></tr></table></div><div role="region" aria-label="Pagina&#xE7;&#xE3;o" class="a-IRR-paginationWrap a-IRR-paginationWrap--bottom"><ul class="a-IRR-pagination"><li aria-hidden="true" class="a-IRR-pagination-item is-disabled"></li><li class="a-IRR-pagination-item"><span class="a-IRR-pagination-label">                   1 -                  147</span></li><li aria-hidden="true" class="a-IRR-pagination-item is-disabled"></li></ul></div></div></div></div></div><div role="dialog" aria-label="A&#xE7;&#xF5;es&#x20;da&#x20;Coluna" aria-modal="true" class="a-IRR-sortWidget u-DisplayNone" id="R34128667985246382_sort_widget"><h1 class="u-vh" aria-roledescription="T&#xED;tulo&#x20;da&#x20;caixa&#x20;de&#x20;Di&#xE1;logo&#x20;visualmente&#x20;oculto">A&#xE7;&#xF5;es da Coluna</h1><ul role="toolbar" class="a-IRR-sortWidget-actions" id="R34128667985246382_sort_widget_actions"><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_up"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Classificar&#x20;por&#x20;Ordem&#x20;Crescente" aria-label="Classificar&#x20;por&#x20;Ordem&#x20;Crescente" data-option="up"><span aria-hidden="true" class="a-Icon icon-irr-sort-asc"></span></button></li><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_down"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Classificar&#x20;por&#x20;Ordem&#x20;Decrescente" aria-label="Classificar&#x20;por&#x20;Ordem&#x20;Decrescente" data-option="down"><span aria-hidden="true" class="a-Icon icon-irr-sort-desc"></span></button></li><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_hide"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Ocultar&#x20;Coluna" aria-label="Ocultar&#x20;Coluna" data-option="hide"><span aria-hidden="true" class="a-Icon icon-irr-remove-col"></span></button></li><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_break"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Quebra&#x20;de&#x20;Controle" aria-label="Quebra&#x20;de&#x20;Controle" data-option="break"><span aria-hidden="true" class="a-Icon icon-irr-control-break"></span></button></li><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_help"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Ajuda" aria-label="Ajuda" data-option="help" aria-pressed="false"><span aria-hidden="true" class="a-Icon icon-irr-help"></span></button></li><li role="none" class="a-IRR-sortWidget-actions-item" id="R34128667985246382_sort_widget_action_computation"><button class="a-Button a-IRR-button a-IRR-sortWidget-button" type="button" title="Calcular" aria-label="Calcular" data-option="computation"><span aria-hidden="true" class="a-Icon icon-irr-calculator"></span></button></li></ul><div role="region" aria-label="Ajuda" class="a-IRR-sortWidget-help" id="R34128667985246382_sort_widget_help"></div><div role="search" class="a-IRR-sortWidget-search" id="R34128667985246382_sort_widget_search"><label for="R34128667985246382_sort_widget_search_field"><span aria-hidden="true" class="a-IRR-sortWidget-searchLabel"></span><span class="u-vh">Pesquisar</span></label><input id="R34128667985246382_sort_widget_search_field" class="a-IRR-sortWidget-searchField" type="text" placeholder="Filtrar..." /><div role="group" aria-label="Filtrar&#x20;sugest&#xF5;es" class="a-IRR-sortWidget-rows" id="R34128667985246382_sort_widget_rows"></div></div></div></div>
-    
-    
-</div>
+    const NOMES = { ' ': 'Espaço', Escape: 'Esc', ArrowUp: 'Seta para cima', ArrowDown: 'Seta para baixo', ArrowLeft: 'Seta para a esquerda', ArrowRight: 'Seta para a direita', Backspace: 'Backspace' };
+    const SOLTAS = new Set(['Dead', 'Process', 'Unidentified', 'Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn', 'FnLock', 'Compose']);
 
-<input type="hidden" name="P0_URLBOLETOBASE" id="P0_URLBOLETOBASE" data-type="VARCHAR2" value="https:&#x2F;&#x2F;boletos.crisdu.com.br"><input type="hidden" data-for="P0_URLBOLETOBASE" value="4e5tT8EkuxsKuTsAXhJ_y1q6nSpxtMbsQSv2O2vbfLFSOuuClOKiosTyvVMxkJIjKyTJFlt7jFegC2tqvKZoqg"></div>
-</div>
-</div></div>
-      </main>
-      <footer class="t-Footer" id="t_Footer" role="contentinfo">
-        <div class="t-Footer-body">
-          <div class="t-Footer-content"><div class="container">
-<div class="row ">
-<div class="col col-12 apex-col-auto col-start col-end" ><div id="R1502876788130357001" class=""  ><input type="hidden" name="P0_IDIDIOMA" id="P0_IDIDIOMA" data-type="VARCHAR2" value="1"><input type="hidden" name="P0_IDUSUARIO" id="P0_IDUSUARIO" data-type="VARCHAR2" value="6140"><input type="hidden" name="P0_USUARIO" id="P0_USUARIO" data-type="VARCHAR2" value="JHONESS"><input type="hidden" name="P0_IDGRUPO" id="P0_IDGRUPO" data-type="VARCHAR2" value=""><input type="hidden" data-for="P0_IDGRUPO" value="NCBYsFGbmhecw9dUmp9DL8TODAew2XhlhePnOB3ERop3VgOtiekjvAXIZGy7n8vA1_H17gOMbuJSAP_3bSK9Uw"><script src="https://code.jquery.com/jquery-1.10.2.js"></script>
+    function lerTecla(e) {
+        const k = e.key;
+        if (!k || SOLTAS.has(k) || e.isComposing) return '';
+        const digito = /^Digit(\d)$/.exec(e.code || '') || (/^\d$/.test(k) && /^Numpad(\d)$/.exec(e.code || ''));
+        const letra = /^Key([A-Z])$/.exec(e.code || '');
+        let base, shift = e.shiftKey;
+        if (digito) base = digito[1];
+        else if (/^\p{L}$/u.test(k) && !e.altKey && !e.ctrlKey) base = k.toUpperCase();
+        else if (letra && (e.altKey || e.ctrlKey)) base = letra[1];
+        else if (k.length === 1 && k !== ' ') { base = k; shift = false; } // "?" já traz o Shift junto
+        else base = NOMES[k] || k;
+        return (e.metaKey ? 'Win+' : '') + (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (shift ? 'Shift+' : '') + base;
+    }
 
-<style>
-.js-navCollapsed .t-TreeNav .a-TreeView-node--topLevel>.a-TreeView-content.is-hover .a-TreeView-label {
-	visibility: visible;
-	left: 48px;
-	padding: 0 16px;
-	width: auto; 
-	background-color: #0459a1; /* This would be your primary color */
-}
+    // Motivo para não aceitar a tecla, ou '' quando ela serve.
+    function recusar(tecla) {
+        const base = tecla.split('+').pop() || '+';
+        if (/^Win\+/.test(tecla)) return 'A tecla Windows é do computador.';
+        if (/^Ctrl\+/.test(tecla)) return 'Com Ctrl quem responde é o navegador. Use letra, número, F2 ou Alt + letra.';
+        if (['Enter', 'Espaço', 'Tab', 'Esc', 'Backspace', 'Home', 'End', 'PageUp', 'PageDown', 'ContextMenu'].includes(base) || /^Seta /.test(base)) return `${base} já serve para andar pela página.`;
+        if (['F5', 'F11', 'F12'].includes(base)) return `${base} é do navegador.`;
+        if (tecla === 'Alt+F4') return 'Alt+F4 fecha a janela.';
+        if (tecla === 'Alt+M') return 'Alt+M já é do script das setas.';
+        if (/^Alt\+\d$/.test(tecla)) return 'Alt + número já é do script de regiões.';
+        if (base.length > 1 && !/^(F\d{1,2}|Insert|Delete)$/.test(base)) return 'Essa tecla não pode ser usada.';
+        return '';
+    }
 
-.apex-side-nav.js-navCollapsed .t-Body-nav
-, .apex-side-nav.js-navCollapsed .t-Body-nav .t-TreeNav {
-    z-index: 999; /* Make it appear on top of the page content */
-}
+    /* ================== CAMPO DE DIGITAÇÃO ================== */
 
-</style></div></div>
-</div>
-</div></div>
-          <div class="t-Footer-apex">
-            <div class="t-Footer-version">release 1.0</div>
-            <div class="t-Footer-customize"></div>
-            <span class="u-BuiltWithAPEX">Criado com <span class="fa fa-heart" role="img" aria-label="amor"></span> usando <a rel="noopener noreferrer external" href="https://oracleapex.com/" target="_blank" aria-describedby="apex_new_window_txt">Oracle APEX<span id="apex_new_window_txt" aria-hidden="true">(aberta em nova janela)</span></a></span>
-          </div>
-        </div>
-        <div class="t-Footer-top">
-          <a href="#top" class="t-Footer-topButton" id="t_Footer_topButton" title="In&#xED;cio da p&#xE1;gina" aria-label="In&#xED;cio da p&#xE1;gina"><span class="a-Icon icon-up-chevron" aria-hidden="true"></span></a>
-        </div>
-      </footer>
-    </div>
-  </div>
-</div>
-<div class="t-Body-inlineDialogs" id="t_Body_inlineDialogs"></div><input type="hidden" id="pPageFormRegionChecksums" value="&#x5B;&#x5D;">
-<input type="hidden" id="pPageItemsRowVersion" value="" /><input type="hidden" id="pPageItemsProtected" value="UDBfQVZJU09fTk9STUFMOlAwX1VSTEJPTEVUT0JBU0U6UDBfSURHUlVQTw&#x2F;aZ-hAmSgLwhyvH32kyVusKGitvJeT6aNSJxEeDcOWdqvbvOY-MlUU3J_E2tpza5EGqEVBJIgApq7I92mGSms2Q" /></form>
+    const TIPOS_SEM_TEXTO = new Set(['button', 'submit', 'reset', 'image', 'checkbox', 'radio', 'range', 'file', 'hidden']);
 
+    function editavel(el) {
+        if (!el || el.nodeType !== 1) return false;
+        const papel = (el.getAttribute('role') || '').toLowerCase();
+        const lista = papel === 'combobox';
+        if (el.tagName === 'INPUT') {
+            if (TIPOS_SEM_TEXTO.has((el.type || 'text').toLowerCase())) return false;
+            return lista || !(el.readOnly || el.disabled);
+        }
+        if (el.tagName === 'TEXTAREA') return !(el.readOnly || el.disabled);
+        if (el.tagName === 'SELECT' || el.isContentEditable) return true;
+        if (lista || papel === 'textbox' || papel === 'searchbox' || papel === 'spinbutton') return true;
+        // Menu ou lista aberta: as letras servem para procurar a opção.
+        if (el.closest('[role=menu],[role=menubar],[role=listbox]')) return true;
+        return el.tagName.includes('-') && /input|picker|combo|select|editor|text|search|number|autocomplete|lov|chip|date/i.test(el.tagName);
+    }
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw">
-var apex_img_dir = "\u002Fi\u002F";
-var apex = {env: {APP_USER: "JHONESS",APP_ID: "2001",APP_PAGE_ID: "60",APP_SESSION: "7307751980969",APP_FILES: "r\u002Fromance\u002F2001\u002Ffiles\u002Fstatic\u002Fv2461359183148\u002F",WORKSPACE_FILES: "r\u002Fromance\u002Ffiles\u002Fstatic\u002Fv55\u002F",APEX_VERSION: "26.2.0",APEX_BASE_VERSION: "26.2",COMPATIBILITY_MODE: 21.2,NONCE: "ohUNPb8ILk5jTLh011wLWw",IS_RUNTIME: true},
-libVersions:{cropperJs:"2.2.0",domPurify:"3.4.14",fontapex:"2.5.1",fullcalendar:"6.1.21",hammer:"2.0.8",jquery:"3.7.1",jqueryUi:"1.14.1",maplibre:"6.7.0",mapboxGlRtlText:"0.4.0",markedJs:"18.0.11",prismJs:"1.30.0",oraclejet:"20.1.4",turndown:"7.2.4",utilityCss:"26.2.5",monacoEditor:"0.56.0",lessJs:"4.8.1"}};document.querySelectorAll(".js-hidden").forEach( el => {   el.style.display = "none";   el.classList.remove("js-hidden");});
-</script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/desktop_all.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="wwv_flow.js_messages?p_app_id=2001&p_lang=pt-br&p_version=26.2.0-128026897833&p_nls_settings=eyJudW1lcmljQ2hhcmFjdGVycyI6IiwuIiwiY3VycmVuY3kiOiJSJCIsImlzb0N1cnJlbmN5IjoiQlJBWklMIiwiZHVhbEN1cnJlbmN5IjoiQ3IkIn0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="wwv_flow.js_dialogs?p_app_id=2001&p_version=26.2.0-128026897833"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/legacy_pre18.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/legacy_18.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/jquery-migrate/3.6.0/jquery-migrate.min.js?v=26.2.0"></script>
+    function focoProfundo(doc) {
+        let el = doc.activeElement;
+        while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+        return el;
+    }
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw">
-apex.da.initDaEventList = function(){
-apex.da.gEventList = 
-[{"executionType":"IMMEDIATE","bindEventType":"ready","anyActionsFireOnInit":false,"actionList":[{"eventResult":true,"stopExecutionOnError":true,"javascriptFunction":function () {
-      notificationMenu.initialize("notification-menu","REEgVFlQRX5-MTUwMTI5ODE4NjAzMTA5ODMxOQ\u002FapPsiSkueWi4BwKx2FAPn6hh_e8YcnIzj_E0keOsOyuZ4CCkgQ6g8z-Y_D1CrqCMQhkPECI_4i2hPEd-t9wN1w","{\u000A   \u0022refresh\u0022: 0,\u000A   \u0022mainIcon\u0022: \u0022fa-bell\u0022,\u000A   \u0022mainIconColor\u0022: \u0022white\u0022,\u000A   \u0022mainIconBackgroundColor\u0022: \u0022rgba(70,70,70,0.9)\u0022,\u000A   \u0022mainIconBlinking\u0022: false,\u000A   \u0022counterBackgroundColor\u0022: \u0022rgb(232, 55, 55 )\u0022,\u000A   \u0022counterFontColor\u0022: \u0022white\u0022,\u000A   \u0022linkTargetBlank\u0022: true\u000A}","#P0_IDUSUARIO");},"apiVersion":1,"action":"PLUGIN_APEX.NOTIFICATION"}]},{"executionType":"IMMEDIATE","bindEventType":"ready","anyActionsFireOnInit":false,"actionList":[{"eventResult":true,"stopExecutionOnError":true,"javascriptFunction":apex.da.executeJavaScriptCode,"settings":{"javascriptCode":function(){
-$(window).on("theme42ready", function() {
+    // Onde o cursor está de verdade, entrando nas janelas internas do sistema.
+    function focoGeral() {
+        let doc = document, el = focoProfundo(doc);
+        while (el && /^I?FRAME$/.test(el.tagName)) {
+            const d = docDo(el);
+            if (!d) break;
+            doc = d;
+            el = focoProfundo(doc);
+        }
+        return { doc, el };
+    }
 
-   if ($("body").hasClass("js-navExpanded")) {
+    const docEditavel = doc => (doc.designMode || '').toLowerCase() === 'on';
 
-   $("#t_Button_navControl").click();
+    function digitando(e) {
+        const alvo = e.composedPath ? e.composedPath()[0] : e.target;
+        const doc = alvo?.ownerDocument || document;
+        return editavel(alvo) || editavel(focoProfundo(doc)) || docEditavel(doc);
+    }
 
-  }
+    /* ================== PÁGINAS E JANELAS ================== */
 
-});
-}},"action":"NATIVE_JAVASCRIPT_CODE"}]},{"executionType":"IMMEDIATE","bindEventType":"ready","anyActionsFireOnInit":false,"actionList":[{"eventResult":true,"stopExecutionOnError":true,"ajaxIdentifier":"REEgVFlQRX5-MjI3NDc5NDA1ODQyMDQ4NTE5\u002F2whxrkn1QYP7VvBv3bDUnIpcg2gNcczku45Ka5KeEpHInRS3gIygaaGYoKEZMZraUuHKRB1NUBddycPLjiaXdQ","javascriptFunction":function() {prepareParent(this);},"apiVersion":1,"attribute02":"500","action":"PLUGIN_PRETIUS_APEX_ENHANCED_MODAL_DIALOG"}]},{"executionType":"IMMEDIATE","bindEventType":"ready","anyActionsFireOnInit":false,"actionList":[{"eventResult":true,"stopExecutionOnError":true,"waitForResult":true,"ajaxIdentifier":"REEgVFlQRX5-MzQ2NjUxNjcxNDk5ODIyNTAy\u002FOIFBYAsTFomI9RmUVK8ZwvYJ_F62wpmt6kiA7-83nI6GAeSOhOJA6MpWxfZZqwVzX8AbCJ2yAHkGQucFVPPr4A","javascriptFunction":apex.da.executePlSqlCode,"settings":{"suppressChangeEvent":false,"showProcessing":false},"action":"NATIVE_EXECUTE_PLSQL_CODE"}]}];
-}
-</script>
-<link rel="stylesheet" href="r/romance/2001/files/plugin/122649900068177220905/v2461359183213/style.min.css" type="text/css" />
-<link rel="stylesheet" href="r/romance/2001/files/plugin/1295809125593814001/v2461359183153/pamr_style.css" type="text/css" />
+    function docDo(quadro) {
+        try {
+            const d = quadro.contentDocument;
+            return d && d.body ? d : null;
+        } catch (_e) { return null; }
+    }
+    const estilo = el => (el.ownerDocument.defaultView || window).getComputedStyle(el);
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/themes/theme_42/24.2/js/theme42.min.js?v=26.2.0"></script>
+    function visivel(el) {
+        if (!el.isConnected || !el.getClientRects().length) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return false;
+        const s = estilo(el);
+        return s.visibility !== 'hidden' && s.visibility !== 'collapse';
+    }
 
+    const valorDe = (doc, id) => limpar(doc.getElementById(id)?.value);
+    const quadros = doc => [...doc.querySelectorAll('iframe,frame')].filter(f => visivel(f) && docDo(f));
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="r/romance/files/static/v55/funcoes_anexos.js"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="r/romance/2001/files/static/v2461359183148/assistente-ia.min.js"></script>
+    function chavePagina(doc) {
+        const app = valorDe(doc, 'pFlowId'), pag = valorDe(doc, 'pFlowStepId');
+        if (app && pag) return `${app}:${pag}`;
+        try { return 'url:' + doc.location.pathname; } catch (_e) { return 'url:?'; }
+    }
 
-  
+    function doPonto(doc, x, y) {
+        let el = doc.elementFromPoint(x, y);
+        while (el?.shadowRoot && el.id !== ID_CASA) {
+            const dentro = el.shadowRoot.elementFromPoint(x, y);
+            if (!dentro || dentro === el) break;
+            el = dentro;
+        }
+        return el;
+    }
+    const paiDe = el => el.parentElement || (el.getRootNode() instanceof Object && el.getRootNode().host) || null;
 
+    // Se há uma janela por cima bloqueando a página, devolve a raiz dela. Senão, null.
+    function janelaPorCima(doc) {
+        const vista = doc.defaultView;
+        if (!vista) return null;
+        const maior = l => l.map((el, i) => [+estilo(el).zIndex || 0, i, el]).sort((a, b) => b[0] - a[0] || b[1] - a[1])[0]?.[2] || null;
+        if ([...doc.querySelectorAll('.ui-widget-overlay')].some(visivel)) {
+            const topo = maior([...doc.querySelectorAll('.ui-dialog')].filter(visivel));
+            if (topo) return topo;
+        }
+        const nativa = [...doc.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (_e) { return false; } }).pop();
+        if (nativa) return nativa;
+        // Telas cheias feitas por outros scripts (confirmações, painéis).
+        const L = vista.innerWidth, A = vista.innerHeight, votos = new Map();
+        for (const [px, py] of [[.03, .12], [.97, .12], [.03, .5], [.97, .5], [.3, .97], [.7, .97]]) {
+            for (let el = doPonto(doc, L * px, A * py); el && el !== doc.body && el !== doc.documentElement; el = paiDe(el)) {
+                if (el.id === ID_CASA) break;
+                if (el.tagName === 'DIALOG' && el.matches(':modal')) return el;
+                const r = el.getBoundingClientRect();
+                if (r.width >= L * .9 && r.height >= A * .9 && estilo(el).position === 'fixed') { votos.set(el, (votos.get(el) || 0) + 1); break; }
+            }
+        }
+        for (const [el, n] of votos) if (n >= 4) return el;
+        return null;
+    }
 
+    // Lugares onde procurar um botão, do mais à frente para o mais atrás.
+    function contextos(docEvento) {
+        const achados = [], vistos = new Set();
+        let bloqueado = false;
+        const visitar = (doc, dx, dy) => {
+            if (vistos.has(doc)) return;
+            vistos.add(doc);
+            const janela = janelaPorCima(doc);
+            if (janela) bloqueado = true;
+            const internos = quadros(doc).filter(f => !janela || janela.contains(f));
+            for (const f of internos.reverse()) {
+                const r = f.getBoundingClientRect();
+                visitar(docDo(f), dx + r.left + f.clientLeft, dy + r.top + f.clientTop);
+            }
+            achados.push({ doc, raiz: janela || doc, dx, dy, pag: chavePagina(doc), janela: !!janela });
+        };
+        visitar(document, 0, 0);
+        // Quem está mexendo numa janela do sistema não aciona a página de trás, mesmo que a janela não a bloqueie.
+        try { if (docEvento && docEvento !== document && docEvento.defaultView.frameElement.closest('.ui-dialog')) bloqueado = true; } catch (_e) { /* ok */ }
+        if (docEvento) achados.sort((a, b) => (b.doc === docEvento) - (a.doc === docEvento));
+        return { lista: achados, bloqueado };
+    }
 
+    /* ================== MAPEAR BOTÕES ================== */
 
+    const SEL = 'button,a[href],a[onclick],input[type=button],input[type=submit],input[type=reset],input[type=image],[role=button],summary,img[onclick],span[onclick],div[onclick],i[onclick]';
+    const FORA = `#${ID_CASA},#central-github-interface,#t_TreeNav,#t_Body_skipToContent,.t-Footer-apex`;
+    const REGIAO = '.t-Region[id],.t-IRR-region[id],.t-ButtonRegion[id],.t-Cards[id],.t-Alert[id],.ui-dialog';
+    const LINK_QUEBRADO = /^\s*voi[d]?\s*\(/i;
+    const ICONES = [[/magnif|search|lupa|zoom/, 'Lupa'], [/pencil|edit|e2\.gif|lapis|fa-pen/, 'Lápis'], [/delete|trash|remove|exclu|fa-times/, 'Excluir'], [/print|impr/, 'Imprimir'], [/add|plus|novo/, 'Adicionar'], [/download|baixar/, 'Baixar'], [/calend/, 'Calendário'], [/refresh|atualiz/, 'Atualizar'], [/whats/, 'WhatsApp'], [/eye|view|ver/, 'Ver'], [/check|ok/, 'Confirmar'], [/arrow|seta|next|prev|chevron/, 'Seta']];
 
+    function* procurar(raiz) {
+        if (raiz.nodeType === 1 && raiz.shadowRoot) yield* procurar(raiz.shadowRoot);
+        yield* raiz.querySelectorAll(SEL);
+        for (const el of raiz.querySelectorAll('*')) if (el.shadowRoot && el.id !== ID_CASA) yield* procurar(el.shadowRoot);
+    }
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/widget.treeView.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/widget.interactiveReport.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/widget.iconList.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/widget.stickyTableHeader.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/widget.stickyWidget.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/item.Colorpicker.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="r/romance/2001/files/plugin/122649900068177220905/v2461359183213/script.min.js"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="r/romance/2001/files/plugin/1295809125593814001/v2461359183153/pamr_onload_2nd.js"></script>
+    function idFirme(id) {
+        if (!id || /^(ui-id-|apex_|:|menu_)/i.test(id) || /^f\d\d_/.test(id)) return '';
+        if (/(^|\D)1[6-9]\d{11}(\D|$)/.test(id)) return ''; // tem hora do relógio no meio: muda sempre
+        return id;
+    }
 
+    function icone(el) {
+        const img = el.matches('img') ? el : q(el, 'img');
+        const pista = `${img?.getAttribute('src') || el.getAttribute('src') || ''} ${el.className?.baseVal ?? el.className} ${q(el, '[class*=fa-],[class*=icon-]')?.getAttribute('class') || ''}`.toLowerCase();
+        return ICONES.find(([r]) => r.test(pista))?.[1] || '';
+    }
 
+    function textoDe(el) {
+        if (el.tagName === 'INPUT') return limpar(el.value || el.alt || el.title);
+        if (el.childElementCount < 2) return limpar(el.textContent);
+        const partes = [], anda = el.ownerDocument.createTreeWalker(el, 4); // "1" + "Acertos" não pode virar "1Acertos"
+        while (anda.nextNode()) if (!/^(STYLE|SCRIPT)$/.test(anda.currentNode.parentNode.tagName)) partes.push(anda.currentNode.data);
+        return limpar(partes.join(' '));
+    }
+    function rotulo(el) {
+        const img = el.matches('img') ? el : q(el, 'img');
+        const opcoes = [textoDe(el), el.getAttribute('aria-label'), el.title, img?.alt, img?.title, el.getAttribute('data-otel-label')?.replace(/_/g, ' ')];
+        return semContagem(opcoes.map(limpar).find(temLetra) || '');
+    }
 
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/oraclejet/20.1.4/js/libs/require/require.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/requirejs.jetConfig.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/jetCommonBundle.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw" src="/i/libraries/apex/minified/chartBundle.min.js?v=26.2.0"></script>
-<script nonce="ohUNPb8ILk5jTLh011wLWw">
-apex.session.initTimeouts(300,{"idle_time_ms":3594000,"life_time_ms":24378000,"max_idle_time_ms":3600000},'f?p=2001:1::::::','f?p=2001:1::::::');
-apex.jQuery( function() {
-apex.page.init( this, function() {
-try {
-(function(){apex.jQuery('body').addClass('t-PageBody--leftNav');})();
-(function(){apex.widget.selectList("#P0_IDFILIAL",{"ajaxIdentifier":"SVRFTSBUWVBFfjUxMjB-MjAzMzg4NTgzNTYwNjk0MTA\u002FG19U4u46DMFu0hKzuvkITVI1G1GD2LcTho0tHpbGUG3FXP4uk3Cc4Y77UEZOJatFFQBC_qE9CoGHVK8HDVGDIw"});})();
-(function(){apex.jQuery('#R34128667985246382_ir').interactiveReport({"regionId":"R34128667985246382","aiEnabled":false,"keyPhrasePrefixes":["filter","search","sort","order","show","hide","pivot","break","reset","clear"],"currentRowsPerPage":100000,"maxRowCount":"1000000","helpLink":"wwv_flow_utilities.show_ir_help?p_app_id=2001\u0026p_worksheet_id=34128828565246382\u0026p_lang=pt-br","downloadContentDisposition":"ATTACHMENT","subscription":false,"actionsMenuStructure":"LEGACY","lazyLoading":false,"sessionState":{"regionId":34128667985246382,"headerMap":{}},"ajaxIdentifier":"UkVHSU9OIFRZUEV-fjM0MTI4NjY3OTg1MjQ2Mzgy\u002FWLuMcNqToBWJUHkG4kFEYnMDOjq54QYCbarX24ZU9ymPXltA3rxAlRLlgop5NnmIHc7su80vg0i9r_WVybWItw"});})();
-} catch(e) {apex.debug.error(e)};
-apex.item.waitForDelayLoadItems().done(function() {
-try {
-(function(){apex.da.initDaEventList();
-apex.da.init();})();
-apex.theme42.initializePage.noSideCol();
+    function regiaoDe(el) {
+        const raiz = el.getRootNode();
+        if (raiz.host) return { id: raiz.host.id || raiz.host.tagName, nome: 'Painel de script' };
+        if (el.closest('#t_Header')) return { id: 'cabecalho', nome: 'Topo do sistema' };
+        const r = el.closest(REGIAO);
+        if (!r) return { id: '', nome: '' };
+        const nome = limpar(q(r, '.t-Region-title,.t-IRR-title,.ui-dialog-title,.t-Alert-title')?.textContent) || limpar(r.getAttribute('aria-label'));
+        return { id: r.classList.contains('ui-dialog') ? 'janela' : idFirme(r.id), nome };
+    }
 
-} finally {
-apex.event.trigger(apex.gPageContext$,'apexreadyend');
-};
-});
-});
-});apex.pwa.cleanup( { serviceWorkerPath:'\u002Fapex\u002Fr\u002Fromance\u002Ff100020002000\u002Fsw.js?v=26.2.0-128026897833\u0026lang=pt-br' } );
-</script>
+    // Palavra inteira: um nome de pessoa que só começa igual a "marcar" ou "ver" não é ação.
+    const VERBO = /^(editar|alterar|excluir|apagar|deletar|remover|ver|visualizar|abrir|imprimir|baixar|cancelar|concluir|confirmar|conferir|aprovar|reprovar|enviar|adicionar|incluir|copiar|detalhar|detalhes|pesquisar|estornar|liberar|salvar|gerar|marcar|desmarcar|acertar|receber|devolver|transferir|bloquear|desbloquear|edit|delete|view|remove)(?![\w-])/;
+    // Desenho, ação e página de destino. Nunca o texto livre, que pode ser nome de cliente.
+    function caraDoLink(el) {
+        const img = el.matches('img') ? el : q(el, 'img');
+        const src = (img?.getAttribute('src') || el.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop();
+        const fa = `${el.getAttribute('class') || ''} ${q(el, '[class*=fa-],[class*=icon-]')?.getAttribute('class') || ''}`.split(/\s+/).filter(c => /^(fa|icon)-/.test(c)).join('.');
+        const verbo = [textoDe(el), el.title, el.getAttribute('aria-label'), img?.title, img?.alt].map(x => VERBO.exec(chaveTexto(x))?.[0]).find(Boolean) || '';
+        const acao = `${el.getAttribute('href') || ''} ${el.getAttribute('onclick') || ''}`;
+        const destino = /f\?p=\d+:(\w+)/.exec(acao)?.[1] || /pageId=(\d+)/.exec(acao)?.[1] || /([\w$.]+)\s*\(/.exec(acao)?.[1] || '';
+        return [src, fa, verbo, destino].join(',').toLowerCase();
+    }
+    function ordemDaTabela(tab) {
+        const casa_ = tab.closest(REGIAO) || tab.ownerDocument.body;
+        return [...casa_.querySelectorAll('table')].filter(x => q(x, 'th')).indexOf(tab);
+    }
 
-</body>
-</html>
+    // Botão que se repete em cada linha de uma tabela (lápis, lupa...).
+    function tabelaDe(el) {
+        const tab = el.closest('td')?.closest('table');
+        if (!tab || tab.getAttribute('role') === 'presentation') return null;
+        return /a-IRR-table|t-Report|uReport|a-GV|a-IG|apexir/i.test(tab.className) || q(tab, 'th') ? tab : null;
+    }
+    function linhaDe(el) {
+        const tab = tabelaDe(el), cel = el.closest('td'), tr = cel?.closest('tr');
+        if (!tab) return null;
+        const doc = el.ownerDocument;
+        const th = (cel.getAttribute('headers') && doc.getElementById(limpar(cel.getAttribute('headers')))) || q(tab, 'thead tr:last-child')?.children[cel.cellIndex] || null;
+        const titulo = limpar(th?.textContent);
+        // Sem o id da coluna, quem diz qual é a tabela são os títulos dela.
+        const col = limpar(cel.getAttribute('headers')) || `c${cel.cellIndex}:${chaveTexto([...tab.querySelectorAll('th')].slice(0, 12).map(x => x.textContent).join('/')).replace(/\d+/g, '')}:${ordemDaTabela(tab)}`;
+        const cara = caraDoLink(el), iguais = [...cel.querySelectorAll(SEL)].filter(x => caraDoLink(x) === cara);
+        return { tr, tab, th, col, cara: `${cara}#${iguais.indexOf(el) + 1}/${iguais.length}`, titulo };
+    }
+
+    // Link que só abre outra página, sem levar nota, cliente ou filtro junto.
+    function paginaDoLink(el) {
+        const href = el.tagName === 'A' ? limpar(el.getAttribute('href')) : '';
+        const m = /(?:^|\/)f\?p=(\d+):(\d+):\d*((?::[^:&#]*)*)$/.exec(href);
+        if (!m || m[2] === '0') return null;
+        const resto = m[3].split(':').slice(1);
+        if (resto.some((v, i) => v && !(i === 1 && v === 'NO') && !(i === 2 && v === 'RP'))) return null;
+        return { app: m[1], num: m[2] };
+    }
+
+    function coletar(ctx, elementos = procurar(ctx.raiz), semLinhas = false) {
+        const itens = [], linhas = new Map(), paginas = new Map(), iguais = new Map(), iguaisNoTexto = new Map();
+        for (const el of elementos) {
+            if (el.closest(FORA) || (semLinhas && tabelaDe(el)) || !visivel(el)) continue;
+            const pai = el.parentElement?.closest('button,a[href],[role=button]');
+            if (pai) continue;
+            if (LINK_QUEBRADO.test(el.getAttribute('href') || '') && !el.onclick) continue;
+
+            const reg = regiaoDe(el), rot = rotulo(el), linha = linhaDe(el), pag = paginaDoLink(el);
+            const base = { el, ctx, onde: reg.nome, pag: ctx.pag, tipo: 'botao', travado: el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('apex_disabled') };
+
+            if (pag) {
+                const ident = `P|${pag.app}:${pag.num}`;
+                if (paginas.has(ident)) continue;
+                const texto = linha && ctx.pag.endsWith(':60') ? nomeDaLinha(linha.tr) || rot : linha ? '' : rot; // só o Mapa do Sistema traz nome de página na linha
+                const item = { ...base, tipo: 'pagina', pag: '*', ident, app: pag.app, num: pag.num, nome: texto || `Página ${pag.num}`, onde: `Abre a página ${pag.num}` };
+                paginas.set(ident, item);
+                itens.push(item);
+                continue;
+            }
+            if (linha) {
+                const botao = el.tagName !== 'A' && rot;
+                const ident = `L|${reg.id}|${linha.col}|${botao ? chaveTexto(rot) + '|' : ''}${linha.cara}`;
+                const g = linhas.get(ident);
+                if (g) { g.els.push(el); continue; }
+                const ic = icone(el) || primeiraMaiuscula(linha.cara.split(',')[2]);
+                const nome = botao ? rot : [linha.titulo || rotuloDeIcone(el), ic && ic !== linha.titulo ? ic : ''].filter(Boolean).join(' · ') || 'Link da linha';
+                const item = { ...base, ident, nome, els: [el], th: linha.th, porLinha: true, onde: ['Linha da tabela', reg.nome].filter(Boolean).join(' · ') };
+                linhas.set(ident, item);
+                itens.push(item);
+                continue;
+            }
+            const cab = reg.id === 'cabecalho';
+            const id = idFirme(el.id);
+            const nome = rot || icone(el) || (id ? limpar(id.replace(/[_-]+/g, ' ')) : '') || 'Botão sem nome';
+            const alt = `T|${reg.id}|${chaveTexto(rot || icone(el) || '')}`;
+            itens.push({ ...base, pag: cab ? '*' : ctx.pag, ident: id ? `I|${id}` : alt, alt, nome });
+        }
+        for (const i of itens) { const l = iguais.get(i.ident) || []; l.push(i); iguais.set(i.ident, l); }
+        for (const i of itens) if (i.alt) iguaisNoTexto.set(i.alt, (iguaisNoTexto.get(i.alt) || 0) + 1);
+        for (const i of itens) if (i.alt) i.unico = iguaisNoTexto.get(i.alt) === 1;
+        for (const l of iguais.values()) if (l.length > 1) l.forEach((i, n) => { i.n = n; i.total = l.length; i.nome += ` (${n + 1}º)`; });
+        return itens;
+    }
+    // Só rótulos fixos (alt/título do ícone); o texto do link pode ser nome de cliente e não é guardado.
+    const rotuloDeIcone = el => { const img = q(el, 'img'); return limpar(img?.title || img?.alt || el.title || el.getAttribute('aria-label')); };
+    const primeiraMaiuscula = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const nomeDaLinha = tr => semContagem(limpar(tr.cells?.[0]?.textContent).replace(/^[\s*>-]+/, ''));
+
+    // Encontra o botão de um atalho salvo. Na dúvida, não escolhe nenhum: clicar no errado é pior que não clicar.
+    function achar(atalho, itens) {
+        const mesmos = itens.filter(i => i.ident === atalho.ident);
+        if (mesmos.length) {
+            if (mesmos.length !== (atalho.total || 1)) return { motivo: 'há botões iguais e mudou a quantidade deles; vincule de novo' };
+            const item = mesmos[atalho.total ? atalho.n : 0];
+            // O id é o mesmo, mas o texto é outro: só aceita se não for sinal de que os ids trocaram de dono.
+            if (item && item.ident.startsWith('I|') && atalho.alt && item.alt !== atalho.alt) {
+                const emSequencia = /\D\d{1,6}$/.test(item.ident) && !/^I\|[BR]\d{7,}/.test(item.ident);
+                if (emSequencia || itens.some(i => i.alt === atalho.alt)) return { motivo: 'o botão mudou de nome; vincule de novo' };
+            }
+            return item ? { item } : { motivo: 'o botão não está aparecendo agora' };
+        }
+        // O botão perdeu o id: só serve um sem id, com texto e região iguais, que já era o único assim.
+        if (atalho.ident.startsWith('I|') && atalho.unico && atalho.alt && !atalho.alt.endsWith('|')) {
+            const parecidos = itens.filter(i => i.alt === atalho.alt);
+            if (parecidos.length === 1 && !parecidos[0].ident.startsWith('I|')) return { item: parecidos[0] };
+        }
+        return { motivo: atalho.ident.startsWith('L|') ? 'essa linha não tem esse botão' : 'o botão não está aparecendo agora' };
+    }
+
+    let mira = 'mouse'; // quem apontou a linha por último: o mouse ou a tecla Tab
+    // Da linha mais de dentro para a de fora (há tabela dentro de célula). O cabeçalho não conta.
+    function linhasEmMira(raiz) {
+        const deDados = l => l.filter(x => x.tagName === 'TR' && q(x, 'td')).reverse();
+        const doMouse = () => {
+            let r = raiz;
+            const todas = [];
+            while (r) {
+                const pilha = [...r.querySelectorAll(':hover')];
+                todas.push(...pilha);
+                r = pilha.pop()?.shadowRoot;
+            }
+            return deDados(todas);
+        };
+        const doTab = () => {
+            const l = [];
+            for (let el = q(raiz, ':focus-visible'); el; el = el.parentElement) l.unshift(el);
+            return deDados(l);
+        };
+        const [a, b] = mira === 'tab' ? [doTab(), doMouse] : [doMouse(), doTab];
+        return a.length ? a : b();
+    }
+
+    // Vai direto ao botão quando dá, para não varrer uma tabela de milhares de linhas a cada tecla.
+    function resolver(atalho, ctx, memoria, paraSelo = false) {
+        if (atalho.ident.startsWith('I|')) {
+            const els = ctx.raiz.querySelectorAll('#' + CSS.escape(atalho.ident.slice(2)));
+            const item = els.length === 1 ? coletar(ctx, els)[0] : null;
+            if (item && item.ident === atalho.ident && item.alt === atalho.alt) return { item };
+        }
+        if (atalho.ident.startsWith('L|')) {
+            const miradas = paraSelo ? [] : linhasEmMira(ctx.raiz);
+            for (const tr of miradas) {
+                const r = achar(atalho, coletar(ctx, tr.querySelectorAll(SEL)));
+                if (r.item) return r;
+            }
+            if (!memoria.linhas) {
+                const els = [], tabelas = [...ctx.raiz.querySelectorAll('table')];
+                for (const el of ctx.raiz.querySelectorAll('[id]')) if (el.shadowRoot && el.id !== ID_CASA) tabelas.push(...el.shadowRoot.querySelectorAll('table'));
+                // Amostra para saber se o botão existe na tela; quem aciona é sempre a linha apontada.
+                for (const tab of tabelas) for (const l of [...tab.rows].slice(0, 60)) els.push(...l.querySelectorAll(SEL));
+                memoria.linhas = coletar(ctx, new Set(els));
+            }
+            const r = achar(atalho, memoria.linhas);
+            const tab = r.item && tabelaDe(r.item.el);
+            if (tab && !paraSelo) {
+                if (miradas.some(tr => tab.contains(tr))) return { motivo: 'essa linha não tem esse botão' };
+                r.item.apontar = tab.rows.length > 60; // só uma amostra foi lida: não dá para dizer que é o único
+            }
+            return r.item || miradas.length ? r : { motivo: 'passe o mouse na linha desejada' };
+        }
+        memoria.outros = memoria.outros || coletar(ctx, undefined, !ctx.pag.endsWith(':60')); // no Mapa do Sistema as linhas são páginas
+        return achar(atalho, memoria.outros);
+    }
+
+    /* ================== MENU DO SISTEMA ================== */
+
+    let menuPronto = null;
+
+    function menuDoSistema() {
+        if (menuPronto) return menuPronto;
+        const paginas = new Map();
+        const juntar = (app, num, nome, caminho) => {
+            nome = semContagem(nome);
+            if (!num || num === '0' || !nome || paginas.has(`${app}:${num}`)) return;
+            paginas.set(`${app}:${num}`, { app, num, nome, caminho });
+        };
+        const doLink = href => /f\?p=(\d+):(\d+):/.exec(href || '');
+        try {
+            const $ = pagina.apex?.jQuery;
+            const ad = $ && $('#t_TreeNav').treeView('getNodeAdapter');
+            const andar = (no, trilha) => {
+                for (let i = 0, n = ad.childCount(no) || 0; i < n; i++) {
+                    const f = ad.child(no, i), nome = limpar(ad.getLabel(f)), m = doLink(ad.getLink ? ad.getLink(f) : f.link);
+                    if (m) juntar(m[1], m[2], nome, trilha.join(' › '));
+                    if (ad.hasChildren(f)) andar(f, [...trilha, semContagem(nome)]);
+                }
+            };
+            if (ad) andar(ad.root(), []);
+        } catch (_e) { /* menu em outro formato: usa a lista do HTML e o mapa guardado */ }
+        for (const a of document.querySelectorAll('#t_TreeNav a[href]')) { const m = doLink(a.getAttribute('href')); if (m) juntar(m[1], m[2], a.textContent, ''); }
+        lerMapaDoSistema(juntar);
+        const guardado = ler(K_MAPA, []);
+        if (Array.isArray(guardado)) guardado.filter(p => p && p.app && p.num).forEach(p => juntar(p.app, p.num, p.nome, p.caminho || ''));
+        const lista = [...paginas.values()], vezes = {};
+        for (const p of lista) vezes[p.nome] = (vezes[p.nome] || 0) + 1;
+        for (const p of lista) if (vezes[p.nome] > 1 && p.caminho) p.nome = `${p.caminho.split(' › ').pop()} › ${p.nome}`; // "Atual" existe em três menus
+        if (lista.length && JSON.stringify(lista) !== JSON.stringify(guardado)) gravar(K_MAPA, lista);
+        if (lista.length) menuPronto = lista;
+        return lista;
+    }
+
+    // A tela "Mapa do Sistema" (página 60) lista também páginas que o menu não mostra.
+    function lerMapaDoSistema(juntar) {
+        if (valorDe(document, 'pFlowStepId') !== '60') return;
+        let setor = '', grupo = '';
+        for (const tr of document.querySelectorAll('.a-IRR-table tr')) {
+            const cel = tr.cells?.[0], a = q(tr, 'td a[href*="f?p="]');
+            if (!cel || !a) continue;
+            const bruto = limpar(cel.textContent), nome = nomeDaLinha(tr);
+            const nivel = /^->/.test(bruto) ? 3 : /^\*/.test(bruto) ? 2 : 1;
+            const p = paginaDoLink(a);
+            if (p) juntar(p.app, p.num, nome, nivel === 1 ? '' : nivel === 2 ? setor : [setor, grupo].filter(Boolean).join(' › '));
+            if (nivel === 1) { setor = nome; grupo = ''; } else if (nivel === 2) grupo = nome;
+        }
+    }
+
+    function abrirPagina(app, num) {
+        const sessao = valorDe(document, 'pInstance') || pagina.apex?.env?.APP_SESSION || new URLSearchParams(location.search).get('session') || /[?&]p=\d+:\w+:(\d+)/.exec(location.search)?.[1];
+        if (!sessao) { avisar('Não encontrei a sessão do sistema nesta página.', 'erro'); return; }
+        const raiz = location.pathname.includes('/r/') ? location.pathname.split('/r/')[0] + '/' : location.pathname.replace(/[^/]*$/, '');
+        location.assign(`${location.origin}${raiz}f?p=${app}:${num}:${sessao}:::::`);
+    }
+
+    /* ================== ACIONAR ================== */
+
+    let ultimo = { ident: '', hora: 0 };
+
+    function elementoDaVez(item) {
+        if (!item.porLinha) return item.el;
+        if (item.els.length === 1 && !item.apontar) return item.els[0];
+        for (const tr of linhasEmMira(item.ctx.raiz)) { const el = item.els.find(e => tr.contains(e)); if (el) return el; }
+        return null;
+    }
+
+    function acionar(atalho, item) {
+        const agora = Date.now();
+        if (ultimo.ident === atalho.ident && agora - ultimo.hora < 500) return;
+        const el = elementoDaVez(item);
+        if (!el) { avisar(`Passe o mouse na linha desejada e aperte ${atalho.tecla} de novo.`); return; }
+        if (item.travado) { avisar(`“${item.nome}” está bloqueado pelo sistema agora.`, 'erro'); return; }
+        ultimo = { ident: atalho.ident, hora: agora };
+        piscar(el, item.ctx);
+        avisar(item.nome, 'tecla', atalho.tecla);
+        const vista = el.ownerDocument.defaultView;
+        // O painel Atalhos Rápidos monta o endereço no apertar do mouse, antes do clique.
+        if (el.getRootNode().host) el.dispatchEvent(new vista.MouseEvent('pointerdown', { bubbles: true, composed: true, cancelable: true }));
+        if (typeof el.click === 'function') el.click();
+        else el.dispatchEvent(new vista.MouseEvent('click', { bubbles: true, composed: true, cancelable: true }));
+    }
+
+    let presa = ''; // tecla que acabou de acionar e ainda está apertada
+    function aoTeclar(e) {
+        if (e.key === 'Tab') mira = 'tab';
+        if (e.repeat && presa && e.code === presa) { parar(e); return; } // não deixa a repetição cair num campo que o botão abriu
+        presa = '';
+        if (captura) { teclaDaCaptura(e); return; }
+        if (escolhendo && e.key === 'Escape') { parar(e); sairDaEscolha(); abrirPainel(true); return; }
+        if (escolhendo || prefs.pausado || !e.isTrusted || e.defaultPrevented) return;
+        const tecla = lerTecla(e);
+        if (!tecla) return;
+        const candidatos = lerAtalhos().filter(a => a.tecla === tecla);
+        if (!candidatos.length || digitando(e)) return;
+
+        const { lista, bloqueado } = contextos(e.composedPath()[0]?.ownerDocument);
+        let falha = null;
+        if (!e.repeat) presa = e.code;
+        for (const ctx of lista) {
+            // Com uma janela aberta, o que está atrás dela não responde.
+            if (bloqueado && ctx.doc === document && !ctx.janela) continue;
+            const daqui = candidatos.filter(a => a.tipo === 'botao' ? a.pag === ctx.pag || a.pag === '*' : ctx.doc === document && !bloqueado);
+            if (!daqui.length) continue;
+            const memoria = {};
+            for (const a of daqui) {
+                const r = resolver(a, ctx, memoria);
+                if (r.item) {
+                    parar(e);
+                    if (!e.repeat) acionar(a, r.item);
+                    return;
+                }
+                if (a.tipo === 'pagina') {
+                    parar(e);
+                    if (!e.repeat) { avisar(a.nome, 'tecla', a.tecla); abrirPagina(a.app, a.num); }
+                    return;
+                }
+                if (a.pag !== '*' || ctx.doc === document) falha = falha || { a, motivo: r.motivo };
+            }
+        }
+        if (!falha || bloqueado) presa = '';
+        else {
+            parar(e);
+            if (!e.repeat) avisar(`${falha.a.tecla} · “${falha.a.nome}”: ${falha.motivo}.`, 'erro');
+        }
+    }
+
+    const aoSoltarTecla = e => { if (e.code === presa) presa = ''; };
+
+    // Esc tira o cursor do campo e deixa as teclas prontas (o sistema abre muita tela já com o cursor num campo).
+    function aoSoltarCampo(e) {
+        if (e.key !== 'Escape' || captura || escolhendo) return;
+        const doc = e.target?.ownerDocument || document;
+        if (doc !== document || e.composedPath().includes(casa) || janelaPorCima(document)) return;
+        const el = focoProfundo(document);
+        if (!editavel(el) || el.getAttribute('aria-expanded') === 'true' || el.closest('[role=menu],[role=menubar],[role=listbox]')) return;
+        // Espera o sistema reagir ao Esc (a pesquisa do relatório usa a tecla) e só então solta o campo.
+        setTimeout(() => { if (el.isConnected && focoProfundo(document) === el) el.blur(); }, 0);
+    }
+
+    const parar = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+
+    /* ================== VINCULAR ================== */
+
+    let captura = null;    // { item, tecla, conflito }
+    let escolhendo = false;
+
+    const mesmoAlvo = (a, i) => a.ident === i.ident && a.pag === i.pag && (a.n ?? -1) === (i.n ?? -1);
+    const atalhoDe = (i, lista = lerAtalhos()) => lista.find(a => mesmoAlvo(a, i));
+    const seCruzam = (a, i) => a.pag === i.pag || a.pag === '*' || i.pag === '*';
+
+    function pedirTecla(item) {
+        captura = { item, erro: '', conflito: null };
+        desenharCaptura();
+    }
+
+    function teclaDaCaptura(e) {
+        const dentro = e.composedPath().includes(casa);
+        const base = e.key;
+        if (base === 'Escape') { parar(e); fecharCaptura(); return; }
+        if (dentro && ['Enter', ' ', 'Tab'].includes(base)) return; // usar os botões da janelinha pelo teclado
+        if (e.repeat) { parar(e); return; }
+        const tecla = lerTecla(e);
+        parar(e);
+        if (!tecla) {
+            if (base === 'Dead') { captura.erro = 'Tecla de acento não serve. Escolha outra.'; captura.conflito = null; desenharCaptura(); }
+            return;
+        }
+        const motivo = recusar(tecla);
+        if (motivo) { captura.erro = motivo; captura.conflito = null; desenharCaptura(); return; }
+        const brigam = lerAtalhos().filter(a => a.tecla === tecla && seCruzam(a, captura.item) && !mesmoAlvo(a, captura.item));
+        if (brigam.length) { captura.erro = ''; captura.conflito = { tecla, brigam }; desenharCaptura(); return; }
+        vincular(captura.item, tecla);
+    }
+
+    function vincular(item, tecla) {
+        const lista = lerAtalhos().filter(a => !mesmoAlvo(a, item) && !(a.tecla === tecla && seCruzam(a, item)));
+        const doc = item.ctx?.doc || document;
+        lista.push({
+            tecla, tipo: item.tipo, ident: item.ident, alt: item.alt || '', unico: item.unico === true, n: item.n, total: item.total, pag: item.pag,
+            nome: item.nome, onde: item.pag === '*' ? '' : limpar(doc.title), reg: item.onde || '', app: item.app, num: item.num
+        });
+        gravar(K_ATALHOS, lista);
+        fecharCaptura();
+        avisar(item.pag === '*' ? `${item.nome}: vale em todas as páginas` : `${item.nome}: tecla vinculada`, 'tecla', tecla);
+        atualizar();
+    }
+
+    function remover(item) {
+        const antes = lerAtalhos();
+        gravar(K_ATALHOS, antes.filter(a => !mesmoAlvo(a, item)));
+        fecharCaptura();
+        avisar(`“${item.nome}” ficou sem tecla.`, '', '', () => { gravar(K_ATALHOS, antes); atualizar(); });
+        atualizar();
+    }
+
+    function fecharCaptura() {
+        captura = null;
+        cartao.hidden = true;
+        cartao.replaceChildren();
+        atualizar();
+    }
+
+    /* ================== TELA ================== */
+
+    const casa = document.createElement('div');
+    casa.id = ID_CASA;
+    casa.setAttribute('data-html2canvas-ignore', '');
+    const sombra = casa.attachShadow({ mode: 'open' });
+
+    function criar(tag, props = {}, ...filhos) {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(props)) {
+            if (k === 'class') el.className = v;
+            else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+            else if (k in el && typeof v !== 'string') el[k] = v;
+            else el.setAttribute(k, v);
+        }
+        el.append(...filhos.filter(f => f !== null && f !== undefined && f !== false));
+        return el;
+    }
+    const teclaVisual = t => criar('kbd', {}, t);
+
+    const ESTILO = `
+:host{all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.tudo{--papel:#fff;--fundo:#f4f5f6;--tinta:#1d2429;--tinta2:#5c676f;--linha:#dde1e4;--acento:#0b6e63;--acento-t:#fff;--erro:#b3261e;--tecla:#fbfcfc;--tecla-b:#b9c1c6;
+font:14px/1.35 "Oracle Sans","Segoe UI",system-ui,sans-serif;color:var(--tinta)}
+.tudo.escuro{color-scheme:dark;--papel:#20262a;--fundo:#2a3136;--tinta:#eef1f2;--tinta2:#a9b4ba;--linha:#3b444a;--acento:#4cc2b2;--acento-t:#08231f;--erro:#ff9b92;--tecla:#333c42;--tecla-b:#5d6a72}
+button,input{font:inherit;color:inherit;margin:0}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding:5px 8px;min-width:26px;text-align:center;white-space:nowrap;color:var(--tinta);background:var(--tecla);border:1px solid var(--tecla-b);border-bottom-width:3px;border-radius:6px}
+.orelha{position:fixed;right:0;pointer-events:auto;display:grid;place-items:center;width:34px;height:44px;padding:0;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-right:0;border-radius:10px 0 0 10px;box-shadow:0 2px 8px #0002;touch-action:none}
+.orelha:hover{background:var(--fundo)}
+.orelha svg{width:20px;height:20px;display:block}
+.orelha i{position:absolute;left:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--tecla-b)}
+.orelha.ativa i{background:#1f9d6b}
+.painel{position:fixed;right:12px;top:12px;bottom:12px;max-height:720px;margin:auto 0;width:420px;max-width:calc(100vw - 24px);pointer-events:auto;display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linha);border-radius:14px;box-shadow:0 12px 40px #0003;overflow:hidden}
+.topo{display:flex;align-items:center;gap:8px;padding:14px 10px 4px 16px}
+.topo h2{font-size:17px;font-weight:650;margin:0;flex:1;white-space:nowrap}
+.x{width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;font-size:20px;line-height:1;color:var(--tinta2)}
+.x:hover{background:var(--fundo);color:var(--tinta)}
+.estado{padding:0 16px 12px;color:var(--tinta2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado b{font-weight:600;color:var(--tinta)}
+.principal{margin:0 16px 12px;padding:10px 14px;border:0;border-radius:9px;background:var(--acento);color:var(--acento-t);font-weight:600;white-space:nowrap}
+.principal:hover{filter:brightness(1.08)}
+.guias{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--linha)}
+.guias button{padding:8px 0;border:0;border-bottom:2px solid transparent;background:none;color:var(--tinta2);white-space:nowrap}
+.guias button[aria-selected=true]{color:var(--tinta);border-color:var(--acento);font-weight:600}
+.busca{margin:10px 16px 6px;padding:8px 11px;border:1px solid var(--linha);border-radius:9px;background:var(--fundo);width:calc(100% - 32px)}
+.busca::placeholder{color:var(--tinta2)}
+.lista{flex:1;min-height:80px;overflow-y:auto;padding:0 8px 8px;overscroll-behavior:contain}
+.grupo{padding:12px 8px 4px;font-size:12px;font-weight:600;color:var(--tinta2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;text-align:left}
+.linha:hover,.linha:focus-visible{background:var(--fundo)}
+.linha span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha small{margin-left:8px;font-size:12px;color:var(--tinta2)}
+.linha em{font-style:normal;font-size:13px;color:var(--acento);white-space:nowrap}
+.vazio{padding:22px 12px;color:var(--tinta2);text-align:center}
+.pe{display:flex;gap:18px;padding:10px 16px;border-top:1px solid var(--linha);font-size:13px}
+.pe label{display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.pe input{accent-color:var(--acento);width:16px;height:16px}
+.fundo{position:fixed;inset:0;pointer-events:auto;display:grid;place-items:center;background:#0006}
+.cartao{width:380px;max-width:calc(100vw - 32px);padding:22px;background:var(--papel);border-radius:14px;box-shadow:0 16px 50px #0005;text-align:center}
+.cartao h3{margin:0 0 2px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartao p{margin:0;color:var(--tinta2);font-size:13px}
+.espera{margin:16px 0;padding:18px 12px;border:1px dashed var(--tecla-b);border-radius:10px;background:var(--fundo);font-weight:600}
+.espera kbd{font-size:18px;padding:9px 14px}
+.cartao .erro{color:var(--erro);margin-bottom:12px}
+.acoes{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.acoes button{padding:9px 14px;border-radius:9px;border:1px solid var(--linha);background:var(--papel);white-space:nowrap}
+.acoes button:hover{background:var(--fundo)}
+.acoes button.forte{background:var(--acento);border-color:var(--acento);color:var(--acento-t);font-weight:600}
+.avisos{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:9px 14px;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:10px;box-shadow:0 6px 24px #0003}
+.avisos.erro{border-color:var(--erro)}
+.avisos button{pointer-events:auto;border:0;background:none;color:var(--acento);font-weight:600;padding:2px 4px}
+.faixa{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:14px;padding:9px 10px 9px 16px;background:var(--papel);border:1px solid var(--linha);border-radius:12px;box-shadow:0 6px 24px #0003;white-space:nowrap}
+.faixa button{padding:7px 12px;border-radius:8px;border:1px solid var(--linha);background:none}
+.marca{position:fixed;border:2px solid var(--acento);border-radius:6px;background:#0b6e6314}
+.marca.viva{background:#0b6e6340;box-shadow:0 0 0 3px #0b6e6340}
+.pisca{position:fixed;border:3px solid var(--acento);border-radius:7px;animation:some .5s ease-out forwards}
+@keyframes some{to{opacity:0}}
+.selo{position:fixed;transform:translate(-60%,-45%);font-size:10px;padding:2px 5px 1px;min-width:18px;border-bottom-width:2px;border-radius:4px;box-shadow:0 1px 3px #0003}
+@media (prefers-reduced-motion:reduce){.pisca{animation-duration:.01s}}
+@media print{.tudo{display:none!important}}`;
+
+    const folha = document.createElement('style');
+    folha.textContent = ESTILO;
+    const tudo = criar('div', { class: 'tudo' });
+    const selos = criar('div');
+    const marcas = criar('div');
+    const orelha = criar('button', { class: 'orelha', type: 'button', 'aria-label': 'Atalhos por tecla' });
+    orelha.innerHTML = '<i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
+    const painel = criar('section', { class: 'painel', hidden: true, role: 'region', 'aria-label': 'Atalhos por tecla' });
+    const faixa = criar('div', { class: 'faixa', hidden: true });
+    const cartao = criar('div', { class: 'fundo', hidden: true });
+    const avisos = criar('div', { class: 'avisos', hidden: true, role: 'status' });
+    tudo.append(selos, marcas, orelha, painel, faixa, cartao, avisos);
+    sombra.append(folha, tudo);
+
+    /* ---- avisos ---- */
+    let relogioAviso = 0;
+    function avisar(texto, tipo = '', tecla = '', desfazer = null) {
+        clearTimeout(relogioAviso);
+        avisos.className = 'avisos' + (tipo === 'erro' ? ' erro' : '');
+        avisos.replaceChildren(...[tecla && teclaVisual(tecla), criar('span', {}, texto), desfazer && criar('button', { type: 'button', onclick: () => { avisos.hidden = true; desfazer(); } }, 'Desfazer')].filter(Boolean));
+        avisos.hidden = false;
+        relogioAviso = setTimeout(() => { avisos.hidden = true; }, desfazer ? 6000 : tipo === 'tecla' ? 1600 : 4000);
+    }
+
+    function caixa(el, ctx) {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + ctx.dx, y: r.top + ctx.dy, l: r.width, a: r.height };
+    }
+    function por(div, c, folga = 2) {
+        Object.assign(div.style, { left: c.x - folga + 'px', top: c.y - folga + 'px', width: c.l + folga * 2 + 'px', height: c.a + folga * 2 + 'px' });
+        return div;
+    }
+    function piscar(el, ctx) {
+        const d = por(criar('div', { class: 'pisca' }), caixa(el, ctx), 4);
+        tudo.append(d);
+        setTimeout(() => d.remove(), 600);
+    }
+
+    /* ---- janela "aperte a tecla" ---- */
+    function desenharCaptura() {
+        const { item, erro, conflito } = captura;
+        const atual = atalhoDe(item);
+        const botoes = [];
+        if (conflito) {
+            botoes.push(criar('button', { type: 'button', class: 'forte', onclick: () => vincular(item, conflito.tecla) }, 'Passar para este'));
+            botoes.push(criar('button', { type: 'button', onclick: () => { captura.conflito = null; desenharCaptura(); } }, 'Escolher outra'));
+        } else if (atual) botoes.push(criar('button', { type: 'button', onclick: () => remover(item) }, 'Tirar a tecla'));
+        botoes.push(criar('button', { type: 'button', onclick: fecharCaptura }, 'Cancelar'));
+        const dono = conflito?.brigam[0];
+        const cx = criar('div', { class: 'cartao', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Escolher tecla', tabindex: '-1' },
+            criar('h3', { title: item.nome }, item.nome),
+            criar('p', {}, item.pag === '*' ? 'Vai valer em todas as páginas' : item.porLinha ? 'Vai valer na linha onde o mouse estiver' : 'Vai valer nesta página'),
+            criar('div', { class: 'espera' }, ...(conflito ? [teclaVisual(conflito.tecla)] : atual ? [teclaVisual(atual.tecla)] : ['Aperte a tecla que você quer'])),
+            erro && criar('p', { class: 'erro' }, erro),
+            conflito && criar('p', { class: 'erro' }, `Já aciona “${dono.nome}”${dono.onde ? ` em ${dono.onde}` : ''}${conflito.brigam.length > 1 ? ` e mais ${conflito.brigam.length - 1}` : ''}.`),
+            !conflito && atual && criar('p', {}, 'Aperte outra tecla para trocar'),
+            criar('div', { class: 'acoes' }, ...botoes));
+        cartao.replaceChildren(cx);
+        cartao.hidden = false;
+        cx.focus({ preventScroll: true });
+    }
+    cartao.addEventListener('click', e => { if (e.target === cartao) fecharCaptura(); });
+
+    /* ---- escolher na tela ---- */
+    let alvos = [], engolir = false;
+    function entrarNaEscolha() {
+        abrirPainel(false);
+        escolhendo = true;
+        faixa.replaceChildren(criar('span', {}, 'Clique no botão que vai receber a tecla'), criar('button', { type: 'button', onclick: () => { sairDaEscolha(); abrirPainel(true); } }, 'Sair (Esc)'));
+        faixa.hidden = false;
+        desenharMarcas();
+    }
+    function sairDaEscolha() {
+        escolhendo = false;
+        faixa.hidden = true;
+        marcas.replaceChildren();
+        alvos = [];
+        atualizar();
+    }
+    function itensDaqui() {
+        const { lista, bloqueado } = contextos();
+        const itens = [];
+        for (const ctx of lista) if (!(bloqueado && ctx.doc === document && !ctx.janela)) itens.push(...coletar(ctx));
+        return itens;
+    }
+    function desenharMarcas() {
+        alvos = [];
+        for (const item of itensDaqui()) for (const el of item.els || [item.el]) {
+            const c = caixa(el, item.ctx);
+            if (c.x + c.l < 0 || c.y + c.a < 0 || c.x > innerWidth || c.y > innerHeight || coberto(el)) continue;
+            alvos.push({ item, el, c, div: por(criar('div', { class: 'marca' }), c) });
+        }
+        const topo = { doc: document, dx: 0, dy: 0, pag: chavePagina(document) };
+        if (!janelaPorCima(document)) for (const el of document.querySelectorAll('#t_TreeNav .a-TreeView-content')) {
+            const p = paginaDoLink(q(el, 'a[href]') || el), m = p && menuDoSistema().find(x => x.app === p.app && x.num === p.num);
+            if (!m || !visivel(el) || coberto(el)) continue;
+            const c = caixa(el, topo);
+            alvos.push({ item: { tipo: 'pagina', pag: '*', ident: `P|${m.app}:${m.num}`, app: m.app, num: m.num, nome: m.nome, el, ctx: topo }, el, c, div: por(criar('div', { class: 'marca' }), c) });
+        }
+        marcas.replaceChildren(...alvos.map(a => a.div));
+    }
+    function alvoEm(x, y) {
+        return alvos.filter(a => x >= a.c.x - 2 && y >= a.c.y - 2 && x <= a.c.x + a.c.l + 2 && y <= a.c.y + a.c.a + 2).sort((a, b) => a.c.l * a.c.a - b.c.l * b.c.a)[0];
+    }
+    function pontoDe(e) {
+        let x = e.clientX, y = e.clientY, vista = e.view;
+        try { while (vista && vista !== vista.parent && vista.frameElement) { const r = vista.frameElement.getBoundingClientRect(); x += r.left + vista.frameElement.clientLeft; y += r.top + vista.frameElement.clientTop; vista = vista.parent; } } catch (_e) { /* ok */ }
+        return [x, y];
+    }
+    // Enquanto escolhe, nenhum clique chega ao sistema: apertar um botão só o seleciona.
+    function aoApontar(e) {
+        if (e.type === 'pointerdown') engolir = false;
+        if (!escolhendo && !engolir) return;
+        if (escolhendo && e.composedPath().includes(casa)) return;
+        parar(e);
+        if (e.type === 'click') engolir = false;
+        if (e.type === 'pointerup') setTimeout(() => { engolir = false; }, 400); // botão bloqueado não gera clique
+        if (!escolhendo || e.type !== 'pointerdown') return;
+        const a = alvoEm(...pontoDe(e));
+        engolir = true;
+        if (a) { sairDaEscolha(); pedirTecla(a.item); }
+    }
+    function aoMover(e) {
+        if (e.movementX || e.movementY) mira = 'mouse';
+        if (!escolhendo) return;
+        const a = alvoEm(...pontoDe(e));
+        for (const o of alvos) o.div.classList.toggle('viva', o === a);
+    }
+
+    function coberto(el) {
+        const doc = el.ownerDocument, r = el.getBoundingClientRect(), vista = doc.defaultView;
+        const x = Math.min(Math.max(r.left + r.width / 2, 1), vista.innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), vista.innerHeight - 1);
+        if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true;
+        const topo = doPonto(doc, x, y);
+        if (!topo || topo.id === ID_CASA || casa.contains(topo) || topo.getRootNode() === sombra) return false;
+        return !(el.contains(topo) || topo.contains(el));
+    }
+
+    /* ---- teclas desenhadas nos botões ---- */
+    let fixos = [];
+    function desenharSelos() {
+        fixos = [];
+        const meus = lerAtalhos();
+        if (prefs.mostrar && !prefs.pausado && !escolhendo && meus.length && !document.hidden) {
+            const { lista, bloqueado } = contextos();
+            for (const ctx of lista) {
+                if (bloqueado && ctx.doc === document && !ctx.janela) continue;
+                const daqui = meus.filter(a => a.tipo === 'botao' ? a.pag === ctx.pag || a.pag === '*' : ctx.doc === document && !bloqueado);
+                if (!daqui.length) continue;
+                const memoria = {};
+                for (const a of daqui) {
+                    const item = resolver(a, ctx, memoria, true).item;
+                    if (!item) continue;
+                    const k = teclaVisual(a.tecla);
+                    k.className = 'selo';
+                    const el = item.porLinha && item.th && visivel(item.th) ? item.th : item.el;
+                    fixos.push({ k, el, ctx });
+                }
+            }
+        }
+        selos.replaceChildren(...fixos.map(f => f.k));
+        moverSelos();
+    }
+    function moverSelos() {
+        for (const f of fixos) {
+            const some = !visivel(f.el) || coberto(f.el);
+            f.k.hidden = some;
+            if (some) continue;
+            const c = caixa(f.el, f.ctx);
+            f.k.style.left = Math.min(Math.max(c.x + c.l, 22), innerWidth - 12) + 'px';
+            f.k.style.top = Math.max(c.y, 8) + 'px';
+        }
+    }
+
+    /* ---- painel ---- */
+    let guia = 'pagina', filtro = '', marcaViva = null;
+    const lista = criar('div', { class: 'lista' });
+    const estado = criar('div', { class: 'estado' });
+    const guias = criar('div', { class: 'guias', role: 'tablist' });
+    const busca = criar('input', { class: 'busca', type: 'search', placeholder: 'Procurar botão ou página', 'aria-label': 'Procurar botão ou página', autocomplete: 'off', oninput: () => { filtro = chaveTexto(busca.value); desenharLista(); } });
+    const cxMostrar = criar('input', { type: 'checkbox', onchange: () => { prefs.mostrar = cxMostrar.checked; salvarPrefs(); atualizar(); } });
+    const cxPausar = criar('input', { type: 'checkbox', onchange: () => { prefs.pausado = cxPausar.checked; salvarPrefs(); atualizar(); } });
+    painel.append(
+        criar('div', { class: 'topo' }, criar('h2', {}, 'Atalhos por tecla'), criar('button', { class: 'x', type: 'button', 'aria-label': 'Fechar', onclick: () => abrirPainel(false) }, '×')),
+        estado,
+        criar('button', { class: 'principal', type: 'button', onclick: entrarNaEscolha }, 'Escolher um botão na tela'),
+        guias, busca, lista,
+        criar('div', { class: 'pe' }, criar('label', {}, cxMostrar, 'Mostrar teclas nos botões'), criar('label', {}, cxPausar, 'Pausar atalhos')));
+
+    function abrirPainel(abrir) {
+        painel.hidden = !abrir;
+        orelha.hidden = abrir;
+        marcar(null);
+        if (abrir) { cxMostrar.checked = prefs.mostrar; cxPausar.checked = prefs.pausado; desenharPainel(); }
+        else if (sombra.activeElement) sombra.activeElement.blur();
+        atualizarEstado();
+    }
+
+    function marcar(item) {
+        marcaViva?.remove();
+        marcaViva = null;
+        const el = item?.el;
+        if (!el || !visivel(el)) return;
+        marcaViva = por(criar('div', { class: 'marca viva' }), caixa(el, item.ctx), 3);
+        marcas.append(marcaViva);
+    }
+
+    let itensPainel = [];
+    function desenharPainel() {
+        itensPainel = itensDaqui();
+        desenharLista();
+    }
+
+    function desenharLista() {
+        const meus = lerAtalhos(), menu = menuDoSistema();
+        const abas = [['pagina', `Nesta página (${itensPainel.length})`], ['menu', `Menu (${menu.length})`], ['meus', `Meus atalhos (${meus.length})`]];
+        guias.replaceChildren(...abas.map(([id, nome]) => criar('button', { type: 'button', role: 'tab', 'aria-selected': String(guia === id), onclick: () => { guia = id; lista.scrollTop = 0; desenharLista(); } }, nome)));
+
+        let grupos = new Map();
+        const por_ = (g, i) => { if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(i); };
+        const vez = i => i.tipo === 'pagina' ? 1 : i.pag === '*' ? 2 : 0; // primeiro o que é só desta página
+        if (guia === 'pagina') [...itensPainel].sort((a, b) => vez(a) - vez(b)).forEach(i => por_(i.tipo === 'pagina' ? 'Abrem outra página' : i.pag === '*' ? 'Topo do sistema (vale em todas as páginas)' : i.onde || 'Página', i));
+        if (guia === 'menu') menu.forEach(p => por_(p.caminho || p.nome, { tipo: 'pagina', pag: '*', ident: `P|${p.app}:${p.num}`, app: p.app, num: p.num, nome: p.nome }));
+        if (guia === 'meus') meus.forEach(a => por_(a.pag === '*' ? 'Valem em todas as páginas' : a.onde || a.pag, a));
+        const combina = (i, g) => !filtro || chaveTexto(i.nome).includes(filtro) || chaveTexto(g).includes(filtro) || chaveTexto(atalhoDe(i, meus)?.tecla).trim() === filtro;
+
+        const nos = [];
+        for (const [g, itens] of grupos) {
+            const bons = itens.filter(i => combina(i, g));
+            if (!bons.length) continue;
+            nos.push(criar('div', { class: 'grupo', title: g }, g));
+            for (const i of bons) {
+                const a = atalhoDe(i, meus);
+                nos.push(criar('button', { class: 'linha', type: 'button', title: i.nome, onclick: () => pedirTecla(i), onmouseenter: () => marcar(i), onmouseleave: () => marcar(null) },
+                    criar('span', {}, i.nome, guia === 'meus' && i.tipo === 'botao' && i.reg && criar('small', {}, i.reg)), a ? teclaVisual(a.tecla) : criar('em', {}, 'Vincular')));
+            }
+        }
+        if (!nos.length) nos.push(criar('div', { class: 'vazio' }, filtro ? 'Nada encontrado com esse nome.' : guia === 'meus' ? 'Você ainda não vinculou nenhuma tecla.' : guia === 'menu' ? 'Abra o Mapa do Sistema uma vez para carregar as páginas.' : 'Nenhum botão nesta página.'));
+        const y = lista.scrollTop;
+        lista.replaceChildren(...nos);
+        lista.scrollTop = y;
+    }
+
+    let estadoAnterior = '';
+    function atualizarEstado() {
+        const { doc, el } = focoGeral();
+        const noPainel = doc === document && document.activeElement === casa;
+        const campo = !noPainel && (editavel(el) || docEditavel(doc));
+        const novo = prefs.pausado ? 'pausado' : campo ? (doc === document && !janelaPorCima(document) ? 'campo' : 'janela') : 'ativo'; // na janela, Esc fecharia tudo
+        tudo.classList.toggle('escuro', document.documentElement.getAttribute('data-romance-theme') === 'dark');
+        if (novo === estadoAnterior) return;
+        estadoAnterior = novo;
+        orelha.classList.toggle('ativa', novo === 'ativo');
+        orelha.title = { pausado: 'Atalhos por tecla: pausados', campo: 'Atalhos por tecla: esperando você sair do campo (Esc)', janela: 'Atalhos por tecla: esperando você clicar fora do campo', ativo: 'Atalhos por tecla: prontos' }[novo];
+        estado.replaceChildren(...{ pausado: [criar('b', {}, 'Pausados'), ' até você desmarcar abaixo'], campo: [criar('b', {}, 'Esperando:'), ' cursor em um campo. Esc sai dele'], janela: [criar('b', {}, 'Esperando:'), ' clique fora do campo'], ativo: [criar('b', {}, 'Prontos'), ' para usar'] }[novo]);
+    }
+
+    function atualizar() {
+        desenharSelos();
+        atualizarEstado();
+        if (!painel.hidden) desenharPainel();
+    }
+
+    /* ---- orelha arrastável na vertical ---- */
+    let arrasto = null;
+    const posicionar = () => { orelha.style.top = `clamp(4px, calc(${prefs.topo}% - 22px), calc(100% - 48px))`; };
+    orelha.addEventListener('pointerdown', e => { arrasto = { y: e.clientY, moveu: false }; orelha.setPointerCapture(e.pointerId); });
+    orelha.addEventListener('pointermove', e => {
+        if (!arrasto || (!arrasto.moveu && Math.abs(e.clientY - arrasto.y) < 5)) return;
+        arrasto.moveu = true;
+        prefs.topo = Math.round(Math.min(Math.max(e.clientY / innerHeight * 100, 2), 98) * 10) / 10;
+        posicionar();
+    });
+    orelha.addEventListener('click', () => {
+        const moveu = arrasto?.moveu;
+        arrasto = null;
+        if (moveu) salvarPrefs(); else abrirPainel(true);
+    });
+
+    /* ================== LIGAR ================== */
+
+    // O que acontece dentro do painel não interessa ao sistema (uma janela aberta tomaria o foco de volta).
+    for (const t of ['keydown', 'keyup', 'keypress', 'click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'input', 'change']) casa.addEventListener(t, e => e.stopPropagation());
+
+    const ligados = new WeakSet();
+    let agenda = 0, custo = 0;
+    const agendar = () => { if (!agenda) agenda = setTimeout(() => { const t = performance.now(); agenda = 0; ligarTudo(); if (escolhendo) desenharMarcas(); else desenharSelos(); custo = performance.now() - t; }, Math.max(350, custo * 25)); }; // página pesada: espera mais
+    let quadro = 0;
+    const aoRolar = () => {
+        if (quadro) return;
+        quadro = requestAnimationFrame(() => { quadro = 0; if (escolhendo) desenharMarcas(); else moverSelos(); });
+    };
+
+    const aoMudarFoco = () => setTimeout(atualizarEstado, 0);
+
+    function ligar(doc) {
+        const vista = doc.defaultView;
+        if (!vista || !doc.documentElement || ligados.has(doc.documentElement)) return;
+        ligados.add(doc.documentElement); // o conteúdo da janela pode ser reescrito no mesmo documento
+        vista.addEventListener('keydown', aoTeclar, true);
+        vista.addEventListener('keydown', aoSoltarCampo, true);
+        vista.addEventListener('keyup', aoSoltarTecla, true);
+        for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu']) vista.addEventListener(t, aoApontar, true);
+        vista.addEventListener('pointermove', aoMover, true);
+        vista.addEventListener('scroll', aoRolar, true);
+        vista.addEventListener('resize', aoRolar);
+        for (const t of ['focusin', 'focusout']) vista.addEventListener(t, aoMudarFoco, true);
+        new vista.MutationObserver(agendar).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden'] });
+    }
+    function ligarTudo(doc = document) {
+        ligar(doc);
+        for (const f of doc.querySelectorAll('iframe,frame')) { const d = docDo(f); if (d) ligarTudo(d); }
+    }
+
+    function iniciar() {
+        document.documentElement.append(casa);
+        posicionar();
+        ligarTudo();
+        menuDoSistema();
+        atualizar();
+        // Janelas internas carregam depois; outra aba pode ter mudado as teclas.
+        setInterval(() => { if (!document.hidden) { ligarTudo(); atualizarEstado(); } }, 700);
+        const voltar = () => { if (!document.hidden) { lerPrefs(); posicionar(); atualizar(); } };
+        document.addEventListener('visibilitychange', voltar);
+        window.addEventListener('focus', voltar);
+    }
+    if (document.body) iniciar();
+    else centralEvento(document, 'DOMContentLoaded', iniciar, { once: true });
+})();
+// ======== FIM DO CÓDIGO ORIGINAL ========
+}).call(window);
+
+centralIniciar();
+})();
