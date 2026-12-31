@@ -216,9 +216,9 @@
     {
       "id": "romance-atalhos-por-tecla",
       "name": "Romance | Atalhos por Tecla",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "file": "scripts/romance-atalhos-por-tecla.js",
-      "sha256": "ce3b1c991658ae5dccb8f08d89ffc464803c3f9d6f50395624740096c7b57b26",
+      "sha256": "4f274199425e2e451cd20452777d1ff6695fd0e6716a012270a3deecf25d7994",
       "matches": [
         "https://sistema.romancemoda.com.br/*",
         "http://sistema.romancemoda.com.br/*"
