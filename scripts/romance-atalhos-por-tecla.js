@@ -1,6 +1,6 @@
 // @central-id romance-atalhos-por-tecla
 // @central-name Romance | Atalhos por Tecla
-// @central-version 1.0.0
+// @central-version 1.1.0
 // @central-match https://sistema.romancemoda.com.br/*
 // @central-match http://sistema.romancemoda.com.br/*
 // @central-enabled true
@@ -394,7 +394,7 @@ const centralIniciar = () => (function () {
                 const ident = `P|${pag.app}:${pag.num}`;
                 if (paginas.has(ident)) continue;
                 const texto = linha && ctx.pag.endsWith(':60') ? nomeDaLinha(linha.tr) || rot : linha ? '' : rot; // só o Mapa do Sistema traz nome de página na linha
-                const item = { ...base, tipo: 'pagina', pag: '*', ident, app: pag.app, num: pag.num, nome: texto || `Página ${pag.num}`, onde: `Abre a página ${pag.num}` };
+                const item = { ...base, tipo: 'pagina', amplo: true, ident, app: pag.app, num: pag.num, nome: texto || `Página ${pag.num}`, onde: `Abre a página ${pag.num}` };
                 paginas.set(ident, item);
                 itens.push(item);
                 continue;
@@ -415,7 +415,7 @@ const centralIniciar = () => (function () {
             const id = idFirme(el.id);
             const nome = rot || icone(el) || (id ? limpar(id.replace(/[_-]+/g, ' ')) : '') || 'Botão sem nome';
             const alt = `T|${reg.id}|${chaveTexto(rot || icone(el) || '')}`;
-            itens.push({ ...base, pag: cab ? '*' : ctx.pag, ident: id ? `I|${id}` : alt, alt, nome });
+            itens.push({ ...base, amplo: cab, ident: id ? `I|${id}` : alt, alt, nome });
         }
         for (const i of itens) { const l = iguais.get(i.ident) || []; l.push(i); iguais.set(i.ident, l); }
         for (const i of itens) if (i.alt) iguaisNoTexto.set(i.alt, (iguaisNoTexto.get(i.alt) || 0) + 1);
@@ -590,6 +590,14 @@ const centralIniciar = () => (function () {
         else el.dispatchEvent(new vista.MouseEvent('click', { bubbles: true, composed: true, cancelable: true }));
     }
 
+    // Cada página tem as suas teclas. As que valem em todas só entram onde a página não usa a mesma tecla.
+    function valendo(atalhos, { lista, bloqueado }) {
+        // Com uma janela aberta, o que está atrás dela não responde.
+        const ativos = lista.filter(ctx => !(bloqueado && ctx.doc === document && !ctx.janela));
+        const donas = new Set(atalhos.filter(a => ativos.some(ctx => ctx.pag === a.pag)).map(a => a.tecla));
+        return ativos.map(ctx => ({ ctx, daqui: atalhos.filter(a => a.pag === ctx.pag || (a.pag === '*' && !donas.has(a.tecla) && (a.tipo === 'botao' || (ctx.doc === document && !bloqueado)))) })).filter(x => x.daqui.length);
+    }
+
     let presa = ''; // tecla que acabou de acionar e ainda está apertada
     function aoTeclar(e) {
         if (e.key === 'Tab') mira = 'tab';
@@ -603,14 +611,10 @@ const centralIniciar = () => (function () {
         const candidatos = lerAtalhos().filter(a => a.tecla === tecla);
         if (!candidatos.length || digitando(e)) return;
 
-        const { lista, bloqueado } = contextos(e.composedPath()[0]?.ownerDocument);
+        const visao = contextos(e.composedPath()[0]?.ownerDocument), { bloqueado } = visao;
         let falha = null;
         if (!e.repeat) presa = e.code;
-        for (const ctx of lista) {
-            // Com uma janela aberta, o que está atrás dela não responde.
-            if (bloqueado && ctx.doc === document && !ctx.janela) continue;
-            const daqui = candidatos.filter(a => a.tipo === 'botao' ? a.pag === ctx.pag || a.pag === '*' : ctx.doc === document && !bloqueado);
-            if (!daqui.length) continue;
+        for (const { ctx, daqui } of valendo(candidatos, visao)) {
             const memoria = {};
             for (const a of daqui) {
                 const r = resolver(a, ctx, memoria);
@@ -619,7 +623,7 @@ const centralIniciar = () => (function () {
                     if (!e.repeat) acionar(a, r.item);
                     return;
                 }
-                if (a.tipo === 'pagina') {
+                if (a.tipo === 'pagina' && ctx.doc === document && !bloqueado) {
                     parar(e);
                     if (!e.repeat) { avisar(a.nome, 'tecla', a.tecla); abrirPagina(a.app, a.num); }
                     return;
@@ -654,13 +658,30 @@ const centralIniciar = () => (function () {
     let captura = null;    // { item, tecla, conflito }
     let escolhendo = false;
 
-    const mesmoAlvo = (a, i) => a.ident === i.ident && a.pag === i.pag && (a.n ?? -1) === (i.n ?? -1);
-    const atalhoDe = (i, lista = lerAtalhos()) => lista.find(a => mesmoAlvo(a, i));
-    const seCruzam = (a, i) => a.pag === i.pag || a.pag === '*' || i.pag === '*';
+    const podeEmTodas = i => i.amplo === true || i.tipo === 'pagina' || i.pag === '*';
+    const mesmoBotao = (a, i) => a.ident === i.ident && (a.n ?? -1) === (i.n ?? -1);
+    // A tecla dada nesta página vem antes da que vale em todas.
+    const atalhoDe = (i, lista = lerAtalhos()) => lista.find(a => mesmoBotao(a, i) && a.pag === i.pag) || (podeEmTodas(i) && lista.find(a => mesmoBotao(a, i) && a.pag === '*')) || undefined;
+    const paginaDe = i => i.pag === '*' ? chavePagina(document) : i.pag;
+    const numeroDa = pag => /^\d+:(\d+)$/.exec(pag)?.[1] || '';
 
+    // vale: a página em que a tecla vai funcionar, ou '*' para todas. Sem escolha, é só a página.
     function pedirTecla(item) {
-        captura = { item, erro: '', conflito: null };
+        captura = { item, erro: '', conflito: null, vale: atalhoDe(item)?.pag || paginaDe(item) };
         desenharCaptura();
+    }
+    function mudarAlcance(vale) {
+        const atual = atalhoDe(captura.item);
+        captura.vale = vale;
+        captura.erro = '';
+        captura.conflito = null;
+        if (atual && atual.pag !== vale) tentar(atual.tecla); else desenharCaptura();
+    }
+    function tentar(tecla) {
+        const { item, vale } = captura;
+        const brigam = lerAtalhos().filter(a => a.tecla === tecla && a.pag === vale && !mesmoBotao(a, item));
+        if (brigam.length) { captura.erro = ''; captura.conflito = { tecla, brigam }; desenharCaptura(); return; }
+        vincular(item, tecla, vale);
     }
 
     function teclaDaCaptura(e) {
@@ -677,27 +698,28 @@ const centralIniciar = () => (function () {
         }
         const motivo = recusar(tecla);
         if (motivo) { captura.erro = motivo; captura.conflito = null; desenharCaptura(); return; }
-        const brigam = lerAtalhos().filter(a => a.tecla === tecla && seCruzam(a, captura.item) && !mesmoAlvo(a, captura.item));
-        if (brigam.length) { captura.erro = ''; captura.conflito = { tecla, brigam }; desenharCaptura(); return; }
-        vincular(captura.item, tecla);
+        tentar(tecla);
     }
 
-    function vincular(item, tecla) {
-        const lista = lerAtalhos().filter(a => !mesmoAlvo(a, item) && !(a.tecla === tecla && seCruzam(a, item)));
-        const doc = item.ctx?.doc || document;
+    function vincular(item, tecla, vale) {
+        const todos = lerAtalhos(), atual = atalhoDe(item, todos);
+        const lista = todos.filter(a => a !== atual && !(a.pag === vale && (a.tecla === tecla || mesmoBotao(a, item))));
+        const salvo = item.reg !== undefined; // veio de "Meus atalhos": já sabe de que tela é
+        const titulo = salvo && item.pag === vale ? item.onde : limpar((item.ctx?.doc || document).title);
         lista.push({
-            tecla, tipo: item.tipo, ident: item.ident, alt: item.alt || '', unico: item.unico === true, n: item.n, total: item.total, pag: item.pag,
-            nome: item.nome, onde: item.pag === '*' ? '' : limpar(doc.title), reg: item.onde || '', app: item.app, num: item.num
+            tecla, tipo: item.tipo, ident: item.ident, alt: item.alt || '', unico: item.unico === true, n: item.n, total: item.total, pag: vale, amplo: podeEmTodas(item),
+            nome: item.nome, onde: vale === '*' ? '' : titulo, reg: (salvo ? item.reg : item.onde) || '', app: item.app, num: item.num
         });
         gravar(K_ATALHOS, lista);
         fecharCaptura();
-        avisar(item.pag === '*' ? `${item.nome}: vale em todas as páginas` : `${item.nome}: tecla vinculada`, 'tecla', tecla);
+        const outras = new Set(lista.filter(a => a.tecla === tecla && a.pag !== '*' && a.pag !== vale).map(a => a.pag)).size;
+        avisar(vale !== '*' ? `${item.nome}: só ${vale === chavePagina(document) || item.ctx ? 'nesta página' : 'na página ' + numeroDa(vale)}` : outras ? `${item.nome}: em todas, menos onde a página já usa ${tecla}` : `${item.nome}: em todas as páginas`, vale === '*' && outras ? '' : 'tecla', tecla);
         atualizar();
     }
 
     function remover(item) {
-        const antes = lerAtalhos();
-        gravar(K_ATALHOS, antes.filter(a => !mesmoAlvo(a, item)));
+        const antes = lerAtalhos(), atual = atalhoDe(item, antes);
+        gravar(K_ATALHOS, antes.filter(a => a !== atual));
         fecharCaptura();
         avisar(`“${item.nome}” ficou sem tecla.`, '', '', () => { gravar(K_ATALHOS, antes); atualizar(); });
         atualizar();
@@ -740,6 +762,7 @@ font:14px/1.35 "Oracle Sans","Segoe UI",system-ui,sans-serif;color:var(--tinta)}
 button,input{font:inherit;color:inherit;margin:0}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+kbd.fraca{opacity:.4}
 kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding:5px 8px;min-width:26px;text-align:center;white-space:nowrap;color:var(--tinta);background:var(--tecla);border:1px solid var(--tecla-b);border-bottom-width:3px;border-radius:6px}
 .orelha{position:fixed;right:0;pointer-events:auto;display:grid;place-items:center;width:34px;height:44px;padding:0;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-right:0;border-radius:10px 0 0 10px;box-shadow:0 2px 8px #0002;touch-action:none}
 .orelha:hover{background:var(--fundo)}
@@ -775,6 +798,9 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
 .cartao{width:380px;max-width:calc(100vw - 32px);padding:22px;background:var(--papel);border-radius:14px;box-shadow:0 16px 50px #0005;text-align:center}
 .cartao h3{margin:0 0 2px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cartao p{margin:0;color:var(--tinta2);font-size:13px}
+.alcance{display:flex;gap:4px;margin:12px 0 0;padding:4px;border-radius:10px;background:var(--fundo)}
+.alcance button{flex:1;padding:8px 6px;border:0;border-radius:7px;background:none;color:var(--tinta2);font-size:13px;white-space:nowrap}
+.alcance button[aria-pressed=true]{background:var(--papel);color:var(--tinta);font-weight:600;box-shadow:0 1px 3px #0003}
 .espera{margin:16px 0;padding:18px 12px;border:1px dashed var(--tecla-b);border-radius:10px;background:var(--fundo);font-weight:600}
 .espera kbd{font-size:18px;padding:9px 14px}
 .cartao .erro{color:var(--erro);margin-bottom:12px}
@@ -835,21 +861,25 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
 
     /* ---- janela "aperte a tecla" ---- */
     function desenharCaptura() {
-        const { item, erro, conflito } = captura;
+        const { item, erro, conflito, vale } = captura;
+        const casaDele = paginaDe(item), num = numeroDa(casaDele);
+        const soAqui = casaDele === chavePagina(document) || item.ctx || !num ? 'Só nesta página' : `Só na página ${num}`;
+        const opcao = (v, nome) => criar('button', { type: 'button', 'aria-pressed': String(vale === v), onclick: () => mudarAlcance(v) }, nome);
         const atual = atalhoDe(item);
         const botoes = [];
         if (conflito) {
-            botoes.push(criar('button', { type: 'button', class: 'forte', onclick: () => vincular(item, conflito.tecla) }, 'Passar para este'));
+            botoes.push(criar('button', { type: 'button', class: 'forte', onclick: () => vincular(item, conflito.tecla, vale) }, 'Passar para este'));
             botoes.push(criar('button', { type: 'button', onclick: () => { captura.conflito = null; desenharCaptura(); } }, 'Escolher outra'));
         } else if (atual) botoes.push(criar('button', { type: 'button', onclick: () => remover(item) }, 'Tirar a tecla'));
         botoes.push(criar('button', { type: 'button', onclick: fecharCaptura }, 'Cancelar'));
         const dono = conflito?.brigam[0];
         const cx = criar('div', { class: 'cartao', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Escolher tecla', tabindex: '-1' },
             criar('h3', { title: item.nome }, item.nome),
-            criar('p', {}, item.pag === '*' ? 'Vai valer em todas as páginas' : item.porLinha ? 'Vai valer na linha onde o mouse estiver' : 'Vai valer nesta página'),
+            podeEmTodas(item) ? criar('div', { class: 'alcance', role: 'group', 'aria-label': 'Onde a tecla vale' }, opcao(casaDele, soAqui), opcao('*', 'Em todas as páginas'))
+                : criar('p', {}, item.porLinha ? `${soAqui}, na linha onde o mouse estiver` : soAqui),
             criar('div', { class: 'espera' }, ...(conflito ? [teclaVisual(conflito.tecla)] : atual ? [teclaVisual(atual.tecla)] : ['Aperte a tecla que você quer'])),
             erro && criar('p', { class: 'erro' }, erro),
-            conflito && criar('p', { class: 'erro' }, `Já aciona “${dono.nome}”${dono.onde ? ` em ${dono.onde}` : ''}${conflito.brigam.length > 1 ? ` e mais ${conflito.brigam.length - 1}` : ''}.`),
+            conflito && criar('p', { class: 'erro' }, `Já aciona “${dono.nome}”${conflito.brigam.length > 1 ? ` e mais ${conflito.brigam.length - 1}` : ''} ${vale === '*' ? 'em todas as páginas' : 'nessa página'}.`),
             !conflito && atual && criar('p', {}, 'Aperte outra tecla para trocar'),
             criar('div', { class: 'acoes' }, ...botoes));
         cartao.replaceChildren(cx);
@@ -892,7 +922,7 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
             const p = paginaDoLink(q(el, 'a[href]') || el), m = p && menuDoSistema().find(x => x.app === p.app && x.num === p.num);
             if (!m || !visivel(el) || coberto(el)) continue;
             const c = caixa(el, topo);
-            alvos.push({ item: { tipo: 'pagina', pag: '*', ident: `P|${m.app}:${m.num}`, app: m.app, num: m.num, nome: m.nome, el, ctx: topo }, el, c, div: por(criar('div', { class: 'marca' }), c) });
+            alvos.push({ item: { tipo: 'pagina', pag: topo.pag, amplo: true, ident: `P|${m.app}:${m.num}`, app: m.app, num: m.num, nome: m.nome, el, ctx: topo }, el, c, div: por(criar('div', { class: 'marca' }), c) });
         }
         marcas.replaceChildren(...alvos.map(a => a.div));
     }
@@ -939,11 +969,7 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
         fixos = [];
         const meus = lerAtalhos();
         if (prefs.mostrar && !prefs.pausado && !escolhendo && meus.length && !document.hidden) {
-            const { lista, bloqueado } = contextos();
-            for (const ctx of lista) {
-                if (bloqueado && ctx.doc === document && !ctx.janela) continue;
-                const daqui = meus.filter(a => a.tipo === 'botao' ? a.pag === ctx.pag || a.pag === '*' : ctx.doc === document && !bloqueado);
-                if (!daqui.length) continue;
+            for (const { ctx, daqui } of valendo(meus, contextos())) {
                 const memoria = {};
                 for (const a of daqui) {
                     const item = resolver(a, ctx, memoria, true).item;
@@ -1009,16 +1035,21 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
     }
 
     function desenharLista() {
-        const meus = lerAtalhos(), menu = menuDoSistema();
+        const meus = lerAtalhos(), menu = menuDoSistema(), aqui = chavePagina(document);
+        const donas = new Set(meus.filter(a => a.pag === aqui).map(a => a.tecla));
         const abas = [['pagina', `Nesta página (${itensPainel.length})`], ['menu', `Menu (${menu.length})`], ['meus', `Meus atalhos (${meus.length})`]];
         guias.replaceChildren(...abas.map(([id, nome]) => criar('button', { type: 'button', role: 'tab', 'aria-selected': String(guia === id), onclick: () => { guia = id; lista.scrollTop = 0; desenharLista(); } }, nome)));
 
         let grupos = new Map();
         const por_ = (g, i) => { if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(i); };
-        const vez = i => i.tipo === 'pagina' ? 1 : i.pag === '*' ? 2 : 0; // primeiro o que é só desta página
-        if (guia === 'pagina') [...itensPainel].sort((a, b) => vez(a) - vez(b)).forEach(i => por_(i.tipo === 'pagina' ? 'Abrem outra página' : i.pag === '*' ? 'Topo do sistema (vale em todas as páginas)' : i.onde || 'Página', i));
-        if (guia === 'menu') menu.forEach(p => por_(p.caminho || p.nome, { tipo: 'pagina', pag: '*', ident: `P|${p.app}:${p.num}`, app: p.app, num: p.num, nome: p.nome }));
-        if (guia === 'meus') meus.forEach(a => por_(a.pag === '*' ? 'Valem em todas as páginas' : a.onde || a.pag, a));
+        const vez = i => i.tipo === 'pagina' ? 1 : i.amplo ? 2 : 0; // primeiro o que é só desta página
+        if (guia === 'pagina') [...itensPainel].sort((a, b) => vez(a) - vez(b)).forEach(i => por_(i.tipo === 'pagina' ? 'Abrem outra página' : i.amplo ? 'Topo do sistema' : i.onde || 'Página', i));
+        if (guia === 'menu') menu.forEach(p => por_(p.caminho || p.nome, { tipo: 'pagina', pag: aqui, amplo: true, ident: `P|${p.app}:${p.num}`, app: p.app, num: p.num, nome: p.nome }));
+        if (guia === 'meus') {
+            const ordem = a => a.pag === aqui ? 0 : a.pag === '*' ? 1 : 2; // primeiro as desta página
+            const nomeDa = a => a.onde && numeroDa(a.pag) ? `${a.onde} (página ${numeroDa(a.pag)})` : a.onde || a.pag;
+            [...meus].sort((a, b) => ordem(a) - ordem(b)).forEach(a => por_(a.pag === aqui ? 'Nesta página' : a.pag === '*' ? 'Em todas as páginas' : nomeDa(a), a));
+        }
         const combina = (i, g) => !filtro || chaveTexto(i.nome).includes(filtro) || chaveTexto(g).includes(filtro) || chaveTexto(atalhoDe(i, meus)?.tecla).trim() === filtro;
 
         const nos = [];
@@ -1027,9 +1058,10 @@ kbd{display:inline-block;font:600 12px/1 "Segoe UI",system-ui,sans-serif;padding
             if (!bons.length) continue;
             nos.push(criar('div', { class: 'grupo', title: g }, g));
             for (const i of bons) {
-                const a = atalhoDe(i, meus);
+                const a = atalhoDe(i, meus), k = a && teclaVisual(a.tecla);
+                if (k && a.pag === '*' && donas.has(a.tecla)) { k.className = 'fraca'; k.title = 'Nesta página a tecla é de outro botão'; }
                 nos.push(criar('button', { class: 'linha', type: 'button', title: i.nome, onclick: () => pedirTecla(i), onmouseenter: () => marcar(i), onmouseleave: () => marcar(null) },
-                    criar('span', {}, i.nome, guia === 'meus' && i.tipo === 'botao' && i.reg && criar('small', {}, i.reg)), a ? teclaVisual(a.tecla) : criar('em', {}, 'Vincular')));
+                    criar('span', {}, i.nome, guia === 'meus' && i.tipo === 'botao' && i.reg && criar('small', {}, i.reg)), k || criar('em', {}, 'Vincular')));
             }
         }
         if (!nos.length) nos.push(criar('div', { class: 'vazio' }, filtro ? 'Nada encontrado com esse nome.' : guia === 'meus' ? 'Você ainda não vinculou nenhuma tecla.' : guia === 'menu' ? 'Abra o Mapa do Sistema uma vez para carregar as páginas.' : 'Nenhum botão nesta página.'));
