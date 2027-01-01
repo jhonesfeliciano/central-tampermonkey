@@ -165,6 +165,17 @@
       "enabled": true
     },
     {
+      "id": "romance-ajuste-de-bairros",
+      "name": "Romance - Ajuste de Bairros",
+      "version": "1.0.0",
+      "file": "scripts/romance-ajuste-de-bairros.js",
+      "sha256": "7bb2098544be3b52d26e46be4b597997267f80f3c83c52dbdf942a74bb3fb614",
+      "matches": [
+        "https://sistema.romancemoda.com.br/apex/*"
+      ],
+      "enabled": true
+    },
+    {
       "id": "romance-apex-404-sincronizar-semana-regiao",
       "name": "Romance | APEX 404 - Sincronizar Semana Atual com Região de Venda",
       "version": "1.0.1",
